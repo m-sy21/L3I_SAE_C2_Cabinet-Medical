@@ -1,0 +1,88 @@
+<?php
+    require_once 'config.php';
+    require_once 'includes/functions.php';
+    require_login();
+    if ($_SESSION['user']['role'] !== 'administrateur') {
+        http_response_code(403); exit('Accès réservé à l’administrateur.');
+    }
+    $error = '';
+    $specialites = $pdo->query('SELECT id_specialite, libelle FROM SPECIALITE ORDER BY libelle')->fetchAll();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $nom = trim($_POST['nom'] ?? '');
+        $prenom = trim($_POST['prenom'] ?? '');
+        $email = strtolower(trim($_POST['email'] ?? ''));
+        $date = $_POST['date_naissance'] ?? '';
+        $telephone = trim($_POST['telephone'] ?? '');
+        $role = $_POST['role'] ?? '';
+        $password = $_POST['password'] ?? '';
+        $rpps = trim($_POST['n_rpps'] ?? '');
+        $specialite = $_POST['id_specialite'] ?? null;
+
+        if (!$nom || !$prenom || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$date ||
+            strlen($password) < 8 || !in_array($role, ['secretariat', 'administrateur', 'praticien'], true)) {
+            $error = 'Vérifiez les champs et le mot de passe (8 caractères minimum).';
+        } elseif ($role === 'praticien' && (!$rpps || !$specialite)) {
+            $error = 'Pour un praticien, le numéro RPPS et la spécialité sont obligatoires.';
+        } else {
+            try {
+                $pdo->beginTransaction();
+                $personId = make_id('PER', 7);
+                $stmt = $pdo->prepare('INSERT INTO PERSONNE
+                    (id_personne, nom, prenom, date_naissance, email, telephone)
+                    VALUES (:id,:nom,:prenom,:date,:email,:tel)');
+                $stmt->execute(['id'=>$personId,'nom'=>$nom,'prenom'=>$prenom,'date'=>$date,
+                    'email'=>$email,'tel'=>$telephone ?: null]);
+
+                if ($role === 'praticien') {
+                    $stmt = $pdo->prepare('INSERT INTO PRATICIEN (id_praticien,n_rpps,id_specialite)
+                        VALUES (:id,:rpps,:spec)');
+                    $stmt->execute(['id'=>$personId,'rpps'=>$rpps,'spec'=>$specialite]);
+                }
+
+                $userId = make_id('UTI', 7);
+                $dbRole = $role === 'praticien' ? 'secretariat' : $role;
+                $stmt = $pdo->prepare('INSERT INTO UTILISATEUR
+                    (id_utilisateur,login,mot_de_passe,role,id_personne)
+                    VALUES (:uid,:login,:pwd,:role,:person)');
+                $stmt->execute(['uid'=>$userId,'login'=>$email,
+                    'pwd'=>password_hash($password, PASSWORD_DEFAULT),'role'=>$dbRole,'person'=>$personId]);
+                $pdo->commit();
+                flash('Membre du personnel enregistré.');
+                header('Location: admin_staff.php'); exit;
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $error = 'Enregistrement impossible : ' . $e->getMessage();
+            }
+        }
+    }
+    $pageTitle = 'Enregistrer le personnel';
+    require 'includes/header.php';
+?>
+    <section class="form-card wide">
+    <h1>Enregistrer un membre du personnel</h1>
+    <p>Fonctionnalité réservée à l'administrateur.</p>
+    <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
+    <form method="post">
+    <div class="grid two">
+        <label>Nom<input name="nom" required></label>
+        <label>Prénom<input name="prenom" required></label>
+        <label>E-mail<input type="email" name="email" required></label>
+        <label>Téléphone<input name="telephone"></label>
+        <label>Date de naissance<input type="date" name="date_naissance" required></label>
+        <label>Mot de passe<input type="password" name="password" minlength="8" required></label>
+        <label>Rôle<select name="role" required>
+        <option value="secretariat">Secrétariat</option>
+        <option value="administrateur">Administrateur</option>
+        <option value="praticien">Praticien</option>
+        </select></label>
+        <label>Numéro RPPS (si praticien)<input name="n_rpps"></label>
+        <label>Spécialité (si praticien)<select name="id_specialite">
+        <option value="">Choisir</option>
+        <?php foreach ($specialites as $s): ?><option value="<?= e($s['id_specialite']) ?>"><?= e($s['libelle']) ?></option><?php endforeach; ?>
+        </select></label>
+    </div>
+    <button class="button" type="submit">Enregistrer</button>
+    </form>
+    </section>
+<?php require 'includes/footer.php'; ?>
