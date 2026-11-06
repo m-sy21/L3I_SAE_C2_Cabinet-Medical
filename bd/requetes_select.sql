@@ -1,7 +1,5 @@
--- =====================================================================
 --  SAÉ Cabinet médical - Les 10 requêtes SELECT (PostgreSQL)
 --  Chaque requête répond à la question correspondante de la partie 5.1
--- =====================================================================
 
 -- Question 1. Quel rendez-vous correspond au QR code « QR_TOKEN_ABC007 » scanné
 -- à l'accueil, avec le patient, le praticien, la salle et l'heure ?
