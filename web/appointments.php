@@ -1,0 +1,42 @@
+<?php
+  require_once 'config.php';
+  require_once 'includes/functions.php';
+  require_patient();
+
+    $stmt = $pdo->prepare("SELECT r.id_rdv, r.date_heure, r.statut, r.id_praticien,
+                                  p.nom, p.prenom, s.libelle AS specialite
+                          FROM RENDEZ_VOUS r
+                          JOIN PRATICIEN pr ON pr.id_praticien = r.id_praticien
+                          JOIN PERSONNE p ON p.id_personne = pr.id_praticien
+                          LEFT JOIN SPECIALITE s ON s.id_specialite = pr.id_specialite
+                          WHERE r.id_patient = :patient
+                          ORDER BY r.date_heure DESC");
+    $stmt->execute(['patient'=>$_SESSION['user']['id_personne']]);
+    $rows = $stmt->fetchAll();
+    $pageTitle = 'Mes rendez-vous';
+    require 'includes/header.php';
+?>
+  <h1>Mes rendez-vous</h1>
+  <p><a class="button" href="doctors.php">+ Prendre un rendez-vous</a></p>
+  <?php if (!$rows): ?><div class="card"><p>Vous n'avez pas encore de rendez-vous.</p></div><?php endif; ?>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Médecin</th><th>Spécialité</th><th>Statut</th><th>Action</th></tr></thead>
+  <tbody>
+  <?php foreach ($rows as $r): ?>
+  <tr>
+  <td><?= e(date('d/m/Y H:i', strtotime($r['date_heure']))) ?></td>
+  <td>Dr <?= e($r['prenom'] . ' ' . $r['nom']) ?></td>
+  <td><?= e($r['specialite'] ?? '—') ?></td>
+  <td><?= e($r['statut']) ?></td>
+  <td>
+  <?php if (in_array($r['statut'], ['confirme', 'arrive'], true) && strtotime($r['date_heure']) > time()): ?>
+    <form method="post" action="cancel.php" onsubmit="return confirm('Annuler ce rendez-vous ?')">
+      <input type="hidden" name="id_rdv" value="<?= e($r['id_rdv']) ?>">
+      <button class="link-button" type="submit">Annuler</button>
+    </form>
+  <?php else: ?>—<?php endif; ?>
+  </td>
+  </tr>
+  <?php endforeach; ?>
+  </tbody></table></div>
+  <?php require 'includes/footer.php'; ?>
