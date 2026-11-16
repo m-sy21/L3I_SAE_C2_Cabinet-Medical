@@ -89,7 +89,6 @@ class GestionClient implements Runnable {
             log(poste, "connexion fermée");
         }
     }
-
     /** Découpe la requête « COMMANDE|p1|p2 » et appelle le bon traitement. */
     String traiter(String ligne) {
         String[] c = ligne.split("\\|", -1);
@@ -115,7 +114,7 @@ class GestionClient implements Runnable {
         }
     }
 
-    // ------------------------------------------------------------------ commandes
+    // commandes
 
     /** IDENT|id_receptionniste : identifie la réceptionniste du poste dans la table RECEPTIONNISTE
      *  (identification sans mot de passe : identifier != authentifier). */
@@ -262,7 +261,7 @@ class GestionClient implements Runnable {
         return "200|OK|RDV_ANNULE";
     }
 
-    // ------------------------------------------------------------------ outils
+    // outils
 
     static List<LocalTime> grille() {
         List<LocalTime> g = new ArrayList<>();
