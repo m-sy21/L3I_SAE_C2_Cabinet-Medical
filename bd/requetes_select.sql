@@ -1,5 +1,7 @@
+-- =====================================================================
 --  SAÉ Cabinet médical - Les 10 requêtes SELECT (PostgreSQL)
---  Chaque requête répond à la question correspondante de la partie 5.1
+--  Chaque requête répond à la question correspondante de la partie 5.2
+-- =====================================================================
 
 -- Question 1. Quel rendez-vous correspond au QR code « QR_TOKEN_ABC007 » scanné
 -- à l'accueil, avec le patient, le praticien, la salle et l'heure ?
@@ -52,12 +54,12 @@ ORDER BY s.numero;
 -- Contexte : serveur web (espace patient) - jointures, LEFT JOIN
 SELECT r.date_heure, r.statut, med.nom AS medecin,
        COALESCE(sp.libelle, 'Généraliste') AS specialite
-FROM UTILISATEUR u
-JOIN RENDEZ_VOUS r ON r.id_patient = u.id_personne
+FROM PERSONNE pat
+JOIN RENDEZ_VOUS r ON r.id_patient = pat.id_personne
 JOIN PRATICIEN pr ON pr.id_praticien = r.id_praticien
 JOIN PERSONNE med ON med.id_personne = pr.id_praticien
 LEFT JOIN SPECIALITE sp ON sp.id_specialite = pr.id_specialite
-WHERE u.login = 'mdupont'
+WHERE pat.login = 'mdupont'
 ORDER BY r.date_heure DESC;
 
 -- Question 6. Quels médecins exercent au cabinet et quelle est leur spécialité ?
