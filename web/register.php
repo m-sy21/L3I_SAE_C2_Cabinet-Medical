@@ -15,7 +15,7 @@
             $error = 'Remplissez tous les champs. Le mot de passe doit contenir au moins 8 caractères.';
         } else {
             try {
-                $check = $pdo->prepare('SELECT 1 FROM UTILISATEUR WHERE login = :login');
+                $check = $pdo->prepare('SELECT 1 FROM PERSONNE WHERE login = :login');
                 $check->execute(['login' => $email]);
                 if ($check->fetch()) {
                     $error = 'Cette adresse e-mail possède déjà un compte.';
