@@ -6,18 +6,16 @@
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $login = strtolower(trim($_POST['login'] ?? ''));
         $password = $_POST['password'] ?? '';
-        $stmt = $pdo->prepare('SELECT u.id_utilisateur, u.login, u.mot_de_passe, u.role,
-                                    u.id_personne, p.nom, p.prenom
-                            FROM UTILISATEUR u
-                            JOIN PERSONNE p ON p.id_personne = u.id_personne
-                            WHERE u.login = :login');
+        $stmt = $pdo->prepare('SELECT id_personne, login, mot_de_passe, role,
+                            , nom, prenom
+                            FROM PERSONNE 
+                            WHERE login = :login');
         $stmt->execute(['login'=>$login]);
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['mot_de_passe'])) {
             session_regenerate_id(true);
             $_SESSION['user'] = [
-                'id_utilisateur'=>$user['id_utilisateur'],
                 'id_personne'=>$user['id_personne'],
                 'role'=>$user['role'],
                 'name'=>$user['prenom'] . ' ' . $user['nom']

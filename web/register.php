@@ -22,24 +22,15 @@
                 } else {
                     $pdo->beginTransaction();
                     $personId = make_id('PER', 7);
-                    $userId = make_id('UTI', 7);
                     $stmt = $pdo->prepare('INSERT INTO PERSONNE
-                        (id_personne, nom, prenom, date_naissance, email, telephone)
+                        (id_personne, nom, prenom, date_naissance, email, telephone, login, mot_de_passe, role)
                         VALUES (:id, :nom, :prenom, :date, :email, :tel)');
                     $stmt->execute(['id'=>$personId, 'nom'=>$nom, 'prenom'=>$prenom,
-                        'date'=>$date, 'email'=>$email, 'tel'=>$telephone ?: null]);
-
+                        'date'=>$date, 'email'=>$email, 'tel'=>$telephone ?: null, 'login'=>$email,
+                        'password'=>password_hash($password, PASSWORD_DEFAULT),
+                        'role'=>'patient']);
                     $pdo->prepare('INSERT INTO PATIENT (id_patient) VALUES (:id)')
                         ->execute(['id'=>$personId]);
-
-                    $stmt = $pdo->prepare('INSERT INTO UTILISATEUR
-                        (id_utilisateur, login, mot_de_passe, role, id_personne)
-                        VALUES (:uid, :login, :password, :role, :person)');
-                    $stmt->execute([
-                        'uid'=>$userId, 'login'=>$email,
-                        'password'=>password_hash($password, PASSWORD_DEFAULT),
-                        'role'=>'patient', 'person'=>$personId
-                    ]);
                     $pdo->commit();
                     flash('Votre compte a été créé. Vous pouvez maintenant vous connecter.');
                     header('Location: login.php');

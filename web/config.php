@@ -7,7 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $host = '127.0.0.1';
 $port = '5432';
-$dbname = 'cabinet_medical';
+$dbname = 'cabinet';
 $dbuser = 'postgres';
 $dbpass = '070784'; 
 

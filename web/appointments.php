@@ -3,7 +3,7 @@
   require_once 'includes/functions.php';
   require_patient();
 
-    $stmt = $pdo->prepare("SELECT r.id_rdv, r.date_heure, r.statut, r.id_praticien,
+    $stmt = $pdo->prepare("SELECT r.id_rdv, r.date_heure, r.statut, r.id_praticien, r.jeton_qrcode,
                                   p.nom, p.prenom, s.libelle AS specialite
                           FROM RENDEZ_VOUS r
                           JOIN PRATICIEN pr ON pr.id_praticien = r.id_praticien
@@ -20,16 +20,24 @@
   <p><a class="button" href="doctors.php">+ Prendre un rendez-vous</a></p>
   <?php if (!$rows): ?><div class="card"><p>Vous n'avez pas encore de rendez-vous.</p></div><?php endif; ?>
   <div class="table-wrap"><table>
-  <thead><tr><th>Date</th><th>Médecin</th><th>Spécialité</th><th>Statut</th><th>Action</th></tr></thead>
+  <thead><tr><th>Date</th><th>Médecin</th><th>Spécialité</th><th>Statut</th><th>QR code</th><th>Action</th></tr></thead>
   <tbody>
-  <?php foreach ($rows as $r): ?>
+  <?php foreach ($rows as $r):
+      $actif = in_array($r['statut'], ['confirme', 'arrive'], true) && strtotime($r['date_heure']) > time();
+  ?>
   <tr>
   <td><?= e(date('d/m/Y H:i', strtotime($r['date_heure']))) ?></td>
   <td>Dr <?= e($r['prenom'] . ' ' . $r['nom']) ?></td>
   <td><?= e($r['specialite'] ?? '—') ?></td>
   <td><?= e($r['statut']) ?></td>
   <td>
-  <?php if (in_array($r['statut'], ['confirme', 'arrive'], true) && strtotime($r['date_heure']) > time()): ?>
+  <?php if ($actif): ?>
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&amp;data=<?= urlencode($r['jeton_qrcode']) ?>"
+         alt="QR code du rendez-vous" width="120" height="120">
+  <?php else: ?>—<?php endif; ?>
+  </td>
+  <td>
+  <?php if ($actif): ?>
     <form method="post" action="cancel.php" onsubmit="return confirm('Annuler ce rendez-vous ?')">
       <input type="hidden" name="id_rdv" value="<?= e($r['id_rdv']) ?>">
       <button class="link-button" type="submit">Annuler</button>
