@@ -111,8 +111,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .nav-cta{font-weight:700}
 .topbar nav a.nav-cta{background:var(--cta-bg);color:var(--cta-text);padding:7px 15px;border-radius:999px;text-decoration:none}
 .topbar nav a.nav-cta:hover{text-decoration:underline}
-.theme-toggle{background:transparent;color:var(--header-link);border:1px solid var(--toggle-border);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.theme-toggle:hover{background:#ffffff1f}
+.topbar nav a.theme-toggle{background:transparent;color:var(--header-link);border:1px solid var(--toggle-border);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;text-decoration:none}
+.topbar nav a.theme-toggle:hover{background:#ffffff1f;text-decoration:none}
 
 /* ══ CONTENU ══ */
 .container{width:min(1080px,90%);margin:42px auto;min-height:70vh}
