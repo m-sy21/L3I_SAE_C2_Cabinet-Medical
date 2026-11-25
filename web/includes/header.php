@@ -20,6 +20,7 @@
           <?php if ($_SESSION['user']['role'] === 'patient'): ?>
             <a href="appointments.php">Mes rendez-vous</a>
             <a href="prescriptions.php">Mes ordonnances</a>
+            <a href="payments.php">Mes paiements</a>
           <?php endif; ?>
           <?php if ($_SESSION['user']['role'] === 'administrateur'): ?>
             <a href="admin_staff.php">Personnels</a>

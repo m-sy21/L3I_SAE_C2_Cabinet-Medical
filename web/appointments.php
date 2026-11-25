@@ -33,7 +33,8 @@
   <td>
   <?php if ($actif): ?>
     <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&amp;data=<?= urlencode($r['jeton_qrcode']) ?>"
-         alt="QR code du rendez-vous" width="120" height="120">
+         alt="QR code du rendez-vous" width="120" height="120"><br>
+    <small><code><?= e($r['jeton_qrcode']) ?></code></small>
   <?php else: ?>—<?php endif; ?>
   </td>
   <td>
