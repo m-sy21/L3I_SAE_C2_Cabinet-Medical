@@ -1,3 +1,6 @@
+--  SAÉ Cabinet médical - création de la base (DDL) et jeu de données (DML)
+--  PostgreSQL
+
 -- 0. Types énumérés
 
 CREATE TYPE statut_rdv AS ENUM ('confirme', 'arrive', 'annule', 'honore');
@@ -12,9 +15,20 @@ CREATE TABLE PERSONNE (
     date_naissance  DATE            NOT NULL,
     email           VARCHAR(100)    NULL,
     telephone       VARCHAR(15)     NULL,
+    login           VARCHAR(30)     NULL        UNIQUE,
+    mot_de_passe    VARCHAR(255)    NULL,
+    role            VARCHAR(20)     NULL,
     CONSTRAINT pk_personne PRIMARY KEY (id_personne),
     CONSTRAINT ck_personne_date CHECK (date_naissance >= '1900-01-01'),
-    CONSTRAINT ck_personne_email CHECK (email LIKE '%_@_%.__%')
+    CONSTRAINT ck_personne_email CHECK (email LIKE '%_@_%.__%'),
+    CONSTRAINT ck_personne_role CHECK (
+        role IN ('patient', 'praticien', 'receptionniste', 'administrateur')
+    ),
+    -- une personne a un compte (login + mot de passe + rôle) ou n'en a pas
+    CONSTRAINT ck_personne_compte CHECK (
+        (login IS NULL AND mot_de_passe IS NULL AND role IS NULL)
+        OR (login IS NOT NULL AND mot_de_passe IS NOT NULL AND role IS NOT NULL)
+    )
 );
 
 CREATE TABLE SPECIALITE (
@@ -79,22 +93,7 @@ CREATE TABLE RECEPTIONNISTE (
 );
 
 
--- 3. Table UTILISATEUR (N-1 avec PERSONNE via Avoir_Compte)
-
-CREATE TABLE UTILISATEUR (
-    id_utilisateur  VARCHAR(10)     NOT NULL,
-    login           VARCHAR(30)     NOT NULL    UNIQUE,
-    mot_de_passe    VARCHAR(255)    NOT NULL,
-    role            VARCHAR(20)     NOT NULL,
-    id_personne     VARCHAR(10)     NOT NULL,
-    CONSTRAINT pk_utilisateur PRIMARY KEY (id_utilisateur),
-    CONSTRAINT fk_utilisateur_personne FOREIGN KEY (id_personne)
-        REFERENCES PERSONNE (id_personne),
-    CONSTRAINT ck_utilisateur_role CHECK (
-        role IN ('patient', 'praticien', 'secretariat', 'administrateur')
-    )
-);
--- 4. Table RENDEZ_VOUS
+-- 3. Table RENDEZ_VOUS
 
 CREATE TABLE RENDEZ_VOUS (
     id_rdv          VARCHAR(12)     NOT NULL,
@@ -114,7 +113,7 @@ CREATE TABLE RENDEZ_VOUS (
         REFERENCES SALLE (id_salle)
 );
 
--- 5. Table CONSULTATION (N-1 avec RENDEZ_VOUS via Donner_Lieu_à)
+-- 4. Table CONSULTATION
 
 CREATE TABLE CONSULTATION (
     id_consultation VARCHAR(12)     NOT NULL,
@@ -126,7 +125,7 @@ CREATE TABLE CONSULTATION (
         REFERENCES RENDEZ_VOUS (id_rdv)
 );
 
--- 6. Table FACTURE (N-1 avec CONSULTATION via Facturer)
+-- 5. Table FACTURE
 
 CREATE TABLE FACTURE (
     id_facture      VARCHAR(12)     NOT NULL,
@@ -139,7 +138,7 @@ CREATE TABLE FACTURE (
         REFERENCES CONSULTATION (id_consultation),
     CONSTRAINT ck_facture_montant CHECK (montant >= 0)
 );
--- 7. Table ORDONNANCE (N-1 avec CONSULTATION via Etablir)
+-- 6. Table ORDONNANCE
 
 CREATE TABLE ORDONNANCE (
     id_ordonnance   VARCHAR(12)     NOT NULL,
@@ -151,7 +150,7 @@ CREATE TABLE ORDONNANCE (
         REFERENCES CONSULTATION (id_consultation)
 );
 
--- 8. Tables associatives (N-N)
+-- 7. Tables associatives (N-N)
 
 -- REALISER : association N-N entre CONSULTATION et ACTE_MEDICAL
 CREATE TABLE REALISER (
@@ -179,18 +178,20 @@ CREATE TABLE PRESCRIRE (
 );
 
 
--- 1. PERSONNE (10 personnes : 5 patients + 3 praticiens + 1 secrétaire + 1 administrateur)
+-- 1. PERSONNE (10 personnes : 5 patients + 3 praticiens + 1 réceptionniste + 1 administrateur)
+--    login, mot_de_passe, role : compte du site web (NULL si la personne n'a pas de compte)
+--    mots de passe hachés avec bcrypt (password_hash de PHP) ; mot de passe de démonstration : motdepasse123
 
-INSERT INTO PERSONNE VALUES ('PER001', 'Dupont',    'Marie',    '1985-03-15', 'marie.dupont@mail.fr',    '0601020304');
-INSERT INTO PERSONNE VALUES ('PER002', 'Martin',    'Lucas',    '1990-07-22', 'lucas.martin@mail.fr',    '0612131415');
-INSERT INTO PERSONNE VALUES ('PER003', 'Bernard',   'Sophie',   '1978-11-30', 'sophie.bernard@mail.fr',  '0623242526');
-INSERT INTO PERSONNE VALUES ('PER004', 'Petit',     'Thomas',   '2000-01-10', 'thomas.petit@mail.fr',    '0634353637');
-INSERT INTO PERSONNE VALUES ('PER005', 'Leroy',     'Camille',  '1995-06-18', 'camille.leroy@mail.fr',   '0645464748');
-INSERT INTO PERSONNE VALUES ('PER006', 'Moreau',    'Jean',     '1970-09-05', 'jean.moreau@mail.fr',     '0656576869');
-INSERT INTO PERSONNE VALUES ('PER007', 'Rousseau',  'Claire',   '1982-04-12', 'claire.rousseau@mail.fr', '0667687980');
-INSERT INTO PERSONNE VALUES ('PER008', 'Faure',     'Antoine',  '1975-08-25', 'antoine.faure@mail.fr',   '0678798081');
-INSERT INTO PERSONNE VALUES ('PER009', 'Girard',    'Nathalie', '1988-12-03', 'nathalie.girard@mail.fr', '0689900112');
-INSERT INTO PERSONNE VALUES ('PER010', 'Lemoine',   'Pierre',   '1992-02-28', 'pierre.lemoine@mail.fr',  '0690011223');
+INSERT INTO PERSONNE VALUES ('PER001', 'Dupont',    'Marie',    '1985-03-15', 'marie.dupont@mail.fr',    '0601020304', 'mdupont',   '$2y$10$fAmVunO.OB7AbvAGx3YkB.F62aY3F9W8wdSiPzY/gdYwh4F05Si1m', 'patient');
+INSERT INTO PERSONNE VALUES ('PER002', 'Martin',    'Lucas',    '1990-07-22', 'lucas.martin@mail.fr',    '0612131415', 'lmartin',   '$2y$10$PexJg5arAxjftWfSnz./AOoZBpjpFbfaxQXPY.RSFrdHb3mQtmYji', 'patient');
+INSERT INTO PERSONNE VALUES ('PER003', 'Bernard',   'Sophie',   '1978-11-30', 'sophie.bernard@mail.fr',  '0623242526', 'sbernard',  '$2y$10$udE/a3bX5fwTdac3tSpG1.pMFdI2VgYMzEH5W4J81FGIXGQY3nw7K', 'patient');
+INSERT INTO PERSONNE VALUES ('PER004', 'Petit',     'Thomas',   '2000-01-10', 'thomas.petit@mail.fr',    '0634353637', 'tpetit',    '$2y$10$sCP/8Q.FulmFEDT/KVpE8uHKF3Nf39YRDX9EpPMZE7CbtvWyvRN8K', 'patient');
+INSERT INTO PERSONNE VALUES ('PER005', 'Leroy',     'Camille',  '1995-06-18', 'camille.leroy@mail.fr',   '0645464748', 'cleroy',    '$2y$10$flsG..8vOTT1Kj.GP8P4aeEcuEuK2mwPIkjPeLucfqqTb14pM8CLe', 'patient');
+INSERT INTO PERSONNE VALUES ('PER006', 'Moreau',    'Jean',     '1970-09-05', 'jean.moreau@mail.fr',     '0656576869', 'jmoreau',   '$2y$10$8lw4.Ptnrc4px4fbZ9OM..lH1eUmM.0AMv9Iy9lFyYyQaIQcYyN4q', 'praticien');
+INSERT INTO PERSONNE VALUES ('PER007', 'Rousseau',  'Claire',   '1982-04-12', 'claire.rousseau@mail.fr', '0667687980', NULL,        NULL,                                                           NULL);
+INSERT INTO PERSONNE VALUES ('PER008', 'Faure',     'Antoine',  '1975-08-25', 'antoine.faure@mail.fr',   '0678798081', NULL,        NULL,                                                           NULL);
+INSERT INTO PERSONNE VALUES ('PER009', 'Girard',    'Nathalie', '1988-12-03', 'nathalie.girard@mail.fr', '0689900112', 'ngirard',   '$2y$10$Fb2nlV.3/aTpB9QDLv5b4u2uMcXe5RsywtWb1Jev6poxSYSXT9PMa', 'receptionniste');
+INSERT INTO PERSONNE VALUES ('PER010', 'Lemoine',   'Pierre',   '1992-02-28', 'pierre.lemoine@mail.fr',  '0690011223', 'plemoine',  '$2y$10$BZ3ALOSNk2d.Yq.iZeijjeFI3E8p7vcmCM5wVXLJPMaule.PrMXV.', 'administrateur');
 
 -- 2. SPECIALITE (4 spécialités)
 
@@ -244,18 +245,7 @@ INSERT INTO PRATICIEN VALUES ('PER008', '10000345678', 'SPE003');
 
 INSERT INTO RECEPTIONNISTE VALUES ('PER009', 'ACCUEIL_01');
 
--- 8. UTILISATEUR (8 comptes : 5 patients + 1 secrétaire + 1 admin + 1 praticien)
-
-INSERT INTO UTILISATEUR VALUES ('UTI001', 'mdupont',   'hashed_pwd_001', 'patient',        'PER001');
-INSERT INTO UTILISATEUR VALUES ('UTI002', 'lmartin',   'hashed_pwd_002', 'patient',        'PER002');
-INSERT INTO UTILISATEUR VALUES ('UTI003', 'sbernard',  'hashed_pwd_003', 'patient',        'PER003');
-INSERT INTO UTILISATEUR VALUES ('UTI004', 'tpetit',    'hashed_pwd_004', 'patient',        'PER004');
-INSERT INTO UTILISATEUR VALUES ('UTI005', 'cleroy',    'hashed_pwd_005', 'patient',        'PER005');
-INSERT INTO UTILISATEUR VALUES ('UTI006', 'ngirard',   'hashed_pwd_006', 'secretariat',    'PER009');
-INSERT INTO UTILISATEUR VALUES ('UTI007', 'plemoine',  'hashed_pwd_007', 'administrateur', 'PER010');
-INSERT INTO UTILISATEUR VALUES ('UTI008', 'jmoreau',   'hashed_pwd_008', 'praticien',      'PER006');
-
--- 9. RENDEZ_VOUS (8 rendez-vous ; dernier champ = rappel envoyé au patient)
+-- 8. RENDEZ_VOUS (8 rendez-vous ; dernier champ = rappel envoyé au patient)
 
 INSERT INTO RENDEZ_VOUS VALUES ('RDV001', '2026-10-20 09:00:00', 'honore',   'QR_TOKEN_ABC001', 'PER001', 'PER006', 'SAL001', TRUE);
 INSERT INTO RENDEZ_VOUS VALUES ('RDV002', '2026-10-20 10:30:00', 'honore',   'QR_TOKEN_ABC002', 'PER002', 'PER007', 'SAL002', TRUE);
@@ -266,7 +256,7 @@ INSERT INTO RENDEZ_VOUS VALUES ('RDV006', '2026-10-22 09:30:00', 'honore',   'QR
 INSERT INTO RENDEZ_VOUS VALUES ('RDV007', '2026-10-22 15:00:00', 'confirme', 'QR_TOKEN_ABC007', 'PER003', 'PER007', 'SAL004', TRUE);
 INSERT INTO RENDEZ_VOUS VALUES ('RDV008', '2026-10-23 10:00:00', 'arrive',   'QR_TOKEN_ABC008', 'PER002', 'PER006', 'SAL005', FALSE);
 
--- 10. CONSULTATION (5 consultations : uniquement pour les RDV honorés)
+-- 9. CONSULTATION (5 consultations : uniquement pour les RDV honorés)
 
 INSERT INTO CONSULTATION VALUES ('CON001', 'Douleurs thoraciques',  '2026-10-20 09:15:00', 'RDV001');
 INSERT INTO CONSULTATION VALUES ('CON002', 'Examen cutané annuel',  '2026-10-20 10:45:00', 'RDV002');
@@ -274,21 +264,21 @@ INSERT INTO CONSULTATION VALUES ('CON003', 'Suivi tension',         '2026-10-20 
 INSERT INTO CONSULTATION VALUES ('CON004', 'Bilan de routine',      '2026-10-21 11:15:00', 'RDV005');
 INSERT INTO CONSULTATION VALUES ('CON005', 'Contrôle cardiaque',    '2026-10-22 09:45:00', 'RDV006');
 
--- 11. FACTURE (5 factures)
+-- 10. FACTURE (5 factures)
 
 INSERT INTO FACTURE VALUES ('FAC001', 25.00, 'CB',      '2026-10-20', 'CON001');
 INSERT INTO FACTURE VALUES ('FAC002', 50.00, 'cheque',  '2026-10-20', 'CON002');
 INSERT INTO FACTURE VALUES ('FAC003', 25.00, 'especes', '2026-10-20', 'CON003');
 INSERT INTO FACTURE VALUES ('FAC004', 50.00, 'CB',      '2026-10-21', 'CON004');
 INSERT INTO FACTURE VALUES ('FAC005', 75.50, 'CB',      '2026-10-22', 'CON005');
--- 12. ORDONNANCE (4 ordonnances ; ORD001 contient le début d'un fichier PDF scanné)
+-- 11. ORDONNANCE (4 ordonnances ; ORD001 contient le début d'un fichier PDF scanné)
 
 INSERT INTO ORDONNANCE VALUES ('ORD001', '2026-10-20', 'CON001', decode('255044462D312E34', 'hex'));
 INSERT INTO ORDONNANCE VALUES ('ORD002', '2026-10-20', 'CON002', NULL);
 INSERT INTO ORDONNANCE VALUES ('ORD003', '2026-10-20', 'CON003', NULL);
 INSERT INTO ORDONNANCE VALUES ('ORD004', '2026-10-21', 'CON004', NULL);
 
--- 13. REALISER (7 actes réalisés pendant les consultations)
+-- 12. REALISER (7 actes réalisés pendant les consultations)
 
 INSERT INTO REALISER VALUES ('CON001', 'ACT001');
 INSERT INTO REALISER VALUES ('CON001', 'ACT003');
@@ -298,7 +288,7 @@ INSERT INTO REALISER VALUES ('CON004', 'ACT002');
 INSERT INTO REALISER VALUES ('CON004', 'ACT005');
 INSERT INTO REALISER VALUES ('CON005', 'ACT003');
 
--- 14. PRESCRIRE (8 prescriptions)
+-- 13. PRESCRIRE (8 prescriptions)
 
 INSERT INTO PRESCRIRE VALUES ('ORD001', 'MED001', '1 comprimé matin et soir',            2);
 INSERT INTO PRESCRIRE VALUES ('ORD001', 'MED008', '1 comprimé le matin',                 1);
