@@ -9,7 +9,7 @@ $host = '127.0.0.1';
 $port = '5432';
 $dbname = 'cabinet';
 $dbuser = 'postgres';
-$dbpass = '070784'; 
+$dbpass = ''; 
 
 try {
     $pdo = new PDO(
