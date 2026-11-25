@@ -5,6 +5,9 @@
  *
  * Inclus au début de chaque page. Attend $pageTitle (facultatif) et
  * $pageDesc (facultatif) définis par la page appelante.
+ * Gère aussi le mode clair / sombre sans JavaScript : le lien du header
+ * ajoute ?theme=dark ou ?theme=light à l'adresse, et le choix est gardé
+ * dans un cookie.
  *
  * @author Ines LAIFAOUI
  * @author Tianantenaina RAHARIMANANA
@@ -18,9 +21,19 @@
     $pageTitle = $pageTitle ?? 'Healoo';
     $pageDesc = $pageDesc ?? 'Healoo : consultez les médecins du cabinet, prenez et suivez vos rendez-vous en ligne.';
     $pageActif = basename($_SERVER['SCRIPT_NAME']);
+
+    $theme = $_COOKIE['theme'] ?? 'light';
+    if (isset($_GET['theme']) && in_array($_GET['theme'], ['light', 'dark'], true)) {
+        $theme = $_GET['theme'];
+        setcookie('theme', $theme, ['expires' => time() + 365 * 24 * 3600, 'path' => '/', 'samesite' => 'Lax']);
+    }
+    if ($theme !== 'dark') $theme = 'light';
+    $paramsGet = $_GET;
+    $paramsGet['theme'] = $theme === 'dark' ? 'light' : 'dark';
+    $themeUrl = $pageActif . '?' . http_build_query($paramsGet);
 ?>
     <!doctype html>
-    <html lang="fr" data-theme="light">
+    <html lang="fr" data-theme="<?= e($theme) ?>">
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,7 +42,6 @@
       <meta name="theme-color" content="#0f3350">
       <link rel="icon" href="assets/favicon.ico" sizes="any">
       <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-      <script src="assets/theme.js"></script>
       <link rel="stylesheet" href="assets/style.css">
     </head>
     <body id="top">
@@ -54,7 +66,7 @@
           <a href="login.php"<?= $pageActif === 'login.php' ? ' aria-current="page"' : '' ?>>Connexion</a>
           <a class="nav-cta" href="register.php"<?= $pageActif === 'register.php' ? ' aria-current="page"' : '' ?>>Créer un compte</a>
         <?php endif; ?>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">&#9790; Mode sombre</button>
+        <a class="theme-toggle" href="<?= e($themeUrl) ?>" rel="nofollow"><?= $theme === 'dark' ? '&#9728; Mode clair' : '&#9790; Mode sombre' ?></a>
       </nav>
     </header>
     <main class="container" id="main-content">
