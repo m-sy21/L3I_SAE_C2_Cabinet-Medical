@@ -18,6 +18,7 @@
         $password = $_POST['password'] ?? '';
         $rpps = trim($_POST['n_rpps'] ?? '');
         $specialite = $_POST['id_specialite'] ?? null;
+        $poste_accueil = $_POST['poste_accueil'] ?? null;
 
         if (!$nom || !$prenom || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$date ||
             strlen($password) < 8 || !in_array($role, ['secretariat', 'administrateur', 'praticien'], true)) {
@@ -29,10 +30,11 @@
                 $pdo->beginTransaction();
                 $personId = make_id('PER', 7);
                 $stmt = $pdo->prepare('INSERT INTO PERSONNE
-                    (id_personne, nom, prenom, date_naissance, email, telephone)
-                    VALUES (:id,:nom,:prenom,:date,:email,:tel)');
+                    (id_personne, nom, prenom, date_naissance, email, telephone, login,mot_de_passe,role)
+                    VALUES (:id,:nom,:prenom,:date,:email,:tel,:login,:pwd,:role)');
                 $stmt->execute(['id'=>$personId,'nom'=>$nom,'prenom'=>$prenom,'date'=>$date,
-                    'email'=>$email,'tel'=>$telephone ?: null]);
+                    'email'=>$email,'tel'=>$telephone ?: null,'login'=>$email,
+                    'pwd'=>password_hash($password, PASSWORD_DEFAULT),'role'=>$role]);
 
                 if ($role === 'praticien') {
                     $stmt = $pdo->prepare('INSERT INTO PRATICIEN (id_praticien,n_rpps,id_specialite)
@@ -40,13 +42,12 @@
                     $stmt->execute(['id'=>$personId,'rpps'=>$rpps,'spec'=>$specialite]);
                 }
 
-                $userId = make_id('UTI', 7);
-                $dbRole = $role === 'praticien' ? 'secretariat' : $role;
-                $stmt = $pdo->prepare('INSERT INTO UTILISATEUR
-                    (id_utilisateur,login,mot_de_passe,role,id_personne)
-                    VALUES (:uid,:login,:pwd,:role,:person)');
-                $stmt->execute(['uid'=>$userId,'login'=>$email,
-                    'pwd'=>password_hash($password, PASSWORD_DEFAULT),'role'=>$dbRole,'person'=>$personId]);
+                if ($role === 'receptionniste') {
+                    $stmt = $pdo->prepare('INSERT INTO RECEPTIONNISTE (id_receptionniste,poste_accueil)
+                        VALUES (:id,:poste)');
+                    $stmt->execute(['id'=>$personId,'poste'=>$poste_accueil]);
+                }
+
                 $pdo->commit();
                 flash('Membre du personnel enregistré.');
                 header('Location: admin_staff.php'); exit;
@@ -72,10 +73,11 @@
         <label>Date de naissance<input type="date" name="date_naissance" required></label>
         <label>Mot de passe<input type="password" name="password" minlength="8" required></label>
         <label>Rôle<select name="role" required>
-        <option value="secretariat">Secrétariat</option>
+        <option value="receptionniste">Réceptionniste</option>
         <option value="administrateur">Administrateur</option>
         <option value="praticien">Praticien</option>
         </select></label>
+        <label>Role à l'accueil(si receptionniste)<input name="role_accueil"></label>
         <label>Numéro RPPS (si praticien)<input name="n_rpps"></label>
         <label>Spécialité (si praticien)<select name="id_specialite">
         <option value="">Choisir</option>
