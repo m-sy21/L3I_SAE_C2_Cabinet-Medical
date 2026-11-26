@@ -21,7 +21,7 @@
         $poste_accueil = $_POST['poste_accueil'] ?? null;
 
         if (!$nom || !$prenom || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$date ||
-            strlen($password) < 8 || !in_array($role, ['secretariat', 'administrateur', 'praticien'], true)) {
+            strlen($password) < 8 || !in_array($role, ['receptionniste', 'administrateur', 'praticien'], true)) {
             $error = 'Vérifiez les champs et le mot de passe (8 caractères minimum).';
         } elseif ($role === 'praticien' && (!$rpps || !$specialite)) {
             $error = 'Pour un praticien, le numéro RPPS et la spécialité sont obligatoires.';
@@ -77,7 +77,7 @@
         <option value="administrateur">Administrateur</option>
         <option value="praticien">Praticien</option>
         </select></label>
-        <label>Role à l'accueil(si receptionniste)<input name="role_accueil"></label>
+        <label>Role à l'accueil(si receptionniste)<input name="poste_accueil"></label>
         <label>Numéro RPPS (si praticien)<input name="n_rpps"></label>
         <label>Spécialité (si praticien)<select name="id_specialite">
         <option value="">Choisir</option>
