@@ -15,6 +15,7 @@
         $date = $_POST['date_naissance'] ?? '';
         $telephone = trim($_POST['telephone'] ?? '');
         $role = $_POST['role'] ?? '';
+        $login = strtolower(trim($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
         $rpps = trim($_POST['n_rpps'] ?? '');
         $specialite = $_POST['id_specialite'] ?? null;
@@ -30,8 +31,8 @@
                 $pdo->beginTransaction();
                 $personId = make_id('PER', 7);
                 $stmt = $pdo->prepare('INSERT INTO PERSONNE
-                    (id_personne, nom, prenom, date_naissance, email, telephone, login,mot_de_passe,role)
-                    VALUES (:id,:nom,:prenom,:date,:email,:tel,:login,:pwd,:role)');
+                    (id_personne, nom, prenom, date_naissance, email, telephone,login, mot_de_passe,role)
+                    VALUES (:id,:nom,:prenom,:date,:email,:tel,:pwd,:role)');
                 $stmt->execute(['id'=>$personId,'nom'=>$nom,'prenom'=>$prenom,'date'=>$date,
                     'email'=>$email,'tel'=>$telephone ?: null,'login'=>$email,
                     'pwd'=>password_hash($password, PASSWORD_DEFAULT),'role'=>$role]);
