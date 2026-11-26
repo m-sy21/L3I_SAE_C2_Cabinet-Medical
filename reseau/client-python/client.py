@@ -2,7 +2,7 @@
 SAÉ Cabinet médical - Client spécifique (Python) : poste d'accueil
 Dialogue avec le serveur applicatif Java grâce au protocole CMP (TCP, port 5050).
 
-Lancement : python client_accueil.py [--hote 127.0.0.1] [--port 5050] [--id PER009]
+Lancement : python client.py [--hote 127.0.0.1] [--port 5050] [--id PER009]
   --id : identifiant de la réceptionniste (id_personne), envoyé avec IDENT.
 
 Scan du QR code : on saisit le texte du QR code (ce que renvoie un lecteur de QR code).
