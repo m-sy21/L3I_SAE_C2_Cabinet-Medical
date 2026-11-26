@@ -9,6 +9,7 @@
         WHERE pr.id_praticien = :id');
     $doctorStmt->execute(['id'=>$doctorId]);
     $doctor = $doctorStmt->fetch();
+
     if (!$doctor) { http_response_code(404); exit('Médecin introuvable.'); }
 
     $error = '';
@@ -27,19 +28,35 @@
                     $pdo->rollBack();
                     $error = 'Ce créneau semble déjà pris. Choisissez une autre heure.';
                 } else {
-                    $rdvId = make_id('RDV', 9);
-                    $token = bin2hex(random_bytes(24));
-                    $stmt = $pdo->prepare("INSERT INTO RENDEZ_VOUS
-                        (id_rdv, date_heure, statut, jeton_qrcode, id_patient, id_praticien, id_salle)
-                        VALUES (:id, :dt, 'confirme', :token, :patient, :doctor, NULL)");
-                    $stmt->execute([
-                        'id'=>$rdvId, 'dt'=>$dateTime, 'token'=>$token,
-                        'patient'=>$_SESSION['user']['id_personne'], 'doctor'=>$doctorId
-                    ]);
-                    $pdo->commit();
-                    flash('Votre demande de rendez-vous a été enregistrée.');
-                    header('Location: appointments.php');
-                    exit;
+                    //Salle libre à l'heure séléctionnée tirée au hasard)
+                    $salleStmt = $pdo->prepare("SELECT s.id_salle FROM SALLE s
+                        WHERE NOT EXISTS (
+                            SELECT 1 FROM RENDEZ_VOUS r
+                            WHERE r.id_salle = s.id_salle AND r.date_heure = :dt AND r.statut <> 'annule'
+                        )
+                        ORDER BY RANDOM() LIMIT 1");
+                    $salleStmt->execute(['dt' => $dateTime]);
+                    $idSalle = $salleStmt->fetchColumn();
+
+                    if ($idSalle === false) {
+                        $pdo->rollBack();
+                        $error = 'Aucune salle disponible à cet horaire. Choisissez une autre heure.';
+                    } else {
+                        $rdvId = make_id('RDV', 9);
+                        $token = bin2hex(random_bytes(24));
+                        $stmt = $pdo->prepare("INSERT INTO RENDEZ_VOUS
+                            (id_rdv, date_heure, statut, jeton_qrcode, id_patient, id_praticien, id_salle)
+                            VALUES (:id, :dt, 'confirme', :token, :patient, :doctor, :id_salle)");
+                        $stmt->execute([
+                            'id'=>$rdvId, 'dt'=>$dateTime, 'token'=>$token,
+                            'patient'=>$_SESSION['user']['id_personne'],
+                            'doctor'=>$doctorId, 'id_salle'=>$idSalle
+                        ]);
+                        $pdo->commit();
+                        flash('Votre demande de rendez-vous a été enregistrée.');
+                        header('Location: appointments.php');
+                        exit;
+                    }
                 }
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
