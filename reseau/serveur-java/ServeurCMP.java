@@ -9,6 +9,8 @@
  *
  * Paramètres modifiables (options -D, facultatives) :
  *   -Dcmp.port=5050
+ *   -Dcmp.max=50           (nombre maximal de postes connectés en même temps)
+ *   -Dcmp.delai=300        (délai d'inactivité en secondes avant déconnexion d'un poste)
  *   -Dbd.url=jdbc:postgresql://localhost:5432/cabinet
  *   -Dbd.user=postgres  -Dbd.password=postgres
  *   -Dcmp.date=2026-10-22   (simule la date du jour pour tester le jeu de données)
@@ -21,6 +23,7 @@ import java.sql.*;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.Semaphore;
 
 public class ServeurCMP {
 
@@ -28,6 +31,10 @@ public class ServeurCMP {
     static final String BD_URL = System.getProperty("bd.url", "jdbc:postgresql://localhost:5432/cabinet");
     static final String BD_USER = System.getProperty("bd.user", "postgres");
     static final String BD_PASSWORD = System.getProperty("bd.password", "postgres");
+    static final int MAX_CLIENTS = Integer.parseInt(System.getProperty("cmp.max", "50"));
+    static final int DELAI_INACTIVITE = Integer.parseInt(System.getProperty("cmp.delai", "300")) * 1000;
+    static final int TAILLE_MAX_LIGNE = 1024;          // taille maximale d'une requête (caractères)
+    static final Semaphore PLACES = new Semaphore(MAX_CLIENTS);
 
     /** Date du jour (peut être simulée avec -Dcmp.date pour utiliser le jeu de données). */
     static LocalDate aujourdhui() {
@@ -40,6 +47,12 @@ public class ServeurCMP {
             System.out.println("Serveur CMP en écoute sur le port " + PORT + " (base : " + BD_URL + ")");
             while (true) {
                 Socket client = serveur.accept();                 // attend un poste d'accueil
+                if (!PLACES.tryAcquire()) {                       // trop de postes connectés : on refuse proprement
+                    try (client; PrintWriter out = new PrintWriter(new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8), true)) {
+                        out.println("503|ERREUR|SERVEUR_OCCUPE");
+                    } catch (IOException ignored) { }
+                    continue;
+                }
                 new Thread(new GestionClient(client)).start();    // un thread par poste
             }
         }
@@ -67,29 +80,64 @@ class GestionClient implements Runnable {
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
              PrintWriter out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true)) {
 
-            bd = DriverManager.getConnection(ServeurCMP.BD_URL, ServeurCMP.BD_USER, ServeurCMP.BD_PASSWORD);
+            socket.setSoTimeout(ServeurCMP.DELAI_INACTIVITE);   // un poste inactif trop longtemps est déconnecté
+            try {
+                bd = DriverManager.getConnection(ServeurCMP.BD_URL, ServeurCMP.BD_USER, ServeurCMP.BD_PASSWORD);
+            } catch (SQLException e) {
+                log(poste, "base de données indisponible : " + e.getMessage());
+                out.println("500|ERREUR|BD_INDISPONIBLE");
+                return;
+            }
             out.println("100|CMP/1.0|PRET");
 
             String ligne;
-            while ((ligne = in.readLine()) != null) {
-                ligne = ligne.trim();
-                if (ligne.isEmpty()) continue;
-                log(poste, "<- " + ligne);
-                String reponse = traiter(ligne);
+            while (true) {
+                try {
+                    ligne = lireLigne(in);
+                } catch (SocketTimeoutException e) {
+                    log(poste, "poste inactif : déconnexion");
+                    out.println("408|ERREUR|DELAI_DEPASSE");
+                    break;
+                }
+                if (ligne == null) break;                        // le client a fermé la connexion
+                String reponse;
+                if (ligne.equals(TROP_LONGUE)) {
+                    log(poste, "<- requête trop longue (plus de " + ServeurCMP.TAILLE_MAX_LIGNE + " caractères)");
+                    reponse = "400|ERREUR|REQUETE_TROP_LONGUE";
+                } else {
+                    ligne = ligne.trim();
+                    if (ligne.isEmpty()) continue;
+                    log(poste, "<- " + ligne);
+                    reponse = traiter(ligne);
+                }
                 out.println(reponse);
                 log(poste, "-> " + reponse);
                 if (reponse.startsWith("221")) break;           // QUIT : fermeture propre
             }
-        } catch (SQLException e) {
-            log(poste, "base de données indisponible : " + e.getMessage());
         } catch (IOException e) {
             log(poste, "connexion interrompue : " + e.getMessage());
         } finally {
             try { if (bd != null) bd.close(); } catch (SQLException ignored) { }
+            ServeurCMP.PLACES.release();
             log(poste, "connexion fermée");
         }
     }
 
+    static final String TROP_LONGUE = "\u0000TROP_LONGUE";
+
+    /** Lit une ligne sans jamais garder plus de TAILLE_MAX_LIGNE caractères en mémoire (protection contre le débordement). */
+    static String lireLigne(BufferedReader in) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        boolean tropLongue = false;
+        int c;
+        while ((c = in.read()) != -1) {
+            if (c == '\n') return tropLongue ? TROP_LONGUE : sb.toString();
+            if (c == '\r') continue;
+            if (sb.length() < ServeurCMP.TAILLE_MAX_LIGNE) sb.append((char) c);
+            else tropLongue = true;                          // on continue de lire jusqu'à la fin de ligne sans stocker
+        }
+        return sb.length() == 0 && !tropLongue ? null : (tropLongue ? TROP_LONGUE : sb.toString());
+    }
     /** Découpe la requête « COMMANDE|p1|p2 » et appelle le bon traitement. */
     String traiter(String ligne) {
         String[] c = ligne.split("\\|", -1);
@@ -115,7 +163,7 @@ class GestionClient implements Runnable {
         }
     }
 
-    // ------------------------------------------------------------------ commandes
+    // commandes
 
     /** IDENT|id_receptionniste : identifie la réceptionniste du poste dans la table RECEPTIONNISTE
      *  (identification sans mot de passe : identifier != authentifier). */
@@ -133,7 +181,7 @@ class GestionClient implements Runnable {
 
     /** SCAN|jeton : confirme la présence du patient (UPDATE du statut). */
     String scan(String jeton) throws SQLException {
-        String sql = "SELECT r.id_rdv, r.date_heure, r.statut, pat.nom, pat.prenom, med.nom AS medecin, s.numero, "
+        String sql = "SELECT r.id_rdv, r.date_heure, r.statut, pat.nom, pat.prenom, med.nom AS medecin, s.numero "
                    + "FROM RENDEZ_VOUS r JOIN PERSONNE pat ON pat.id_personne = r.id_patient "
                    + "JOIN PERSONNE med ON med.id_personne = r.id_praticien "
                    + "LEFT JOIN SALLE s ON s.id_salle = r.id_salle WHERE r.jeton_qrcode = ?";
@@ -178,9 +226,10 @@ class GestionClient implements Runnable {
     /** PATIENT|nom : recherche des patients par nom. */
     String patient(String nom) throws SQLException {
         String sql = "SELECT p.id_personne, p.nom, p.prenom, p.date_naissance FROM PATIENT pa "
-                   + "JOIN PERSONNE p ON p.id_personne = pa.id_patient WHERE p.nom ILIKE ? ORDER BY p.nom, p.prenom";
+                   + "JOIN PERSONNE p ON p.id_personne = pa.id_patient WHERE p.nom ILIKE ? ESCAPE '\\' ORDER BY p.nom, p.prenom";
         try (PreparedStatement ps = bd.prepareStatement(sql)) {
-            ps.setString(1, nom + "%");
+            // les caractères % et _ saisis par le client sont traités comme du texte, pas comme des jokers
+            ps.setString(1, nom.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%");
             ResultSet rs = ps.executeQuery();
             StringJoiner liste = new StringJoiner(";");
             while (rs.next())
@@ -262,7 +311,7 @@ class GestionClient implements Runnable {
         return "200|OK|RDV_ANNULE";
     }
 
-    // ------------------------------------------------------------------ outils
+    // outils
 
     static List<LocalTime> grille() {
         List<LocalTime> g = new ArrayList<>();
@@ -337,4 +386,3 @@ class GestionClient implements Runnable {
         System.out.println("[" + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "] [" + poste + "] " + msg);
     }
 }
-,*
