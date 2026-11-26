@@ -20,6 +20,14 @@
         }
     }
 
+    function require_praticien(): void {
+        require_login();
+        if ($_SESSION['user']['role'] !== 'praticien') {
+            http_response_code(403);
+            exit('This page is for practitioner accounts.');
+        }
+    }
+
     function make_id(string $prefix, int $hexChars = 7): string {
         return $prefix . strtoupper(substr(bin2hex(random_bytes((int) ceil($hexChars / 2))), 0, $hexChars));
     }

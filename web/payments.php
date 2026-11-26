@@ -44,7 +44,7 @@
     <td><?= e(date('d/m/Y', strtotime($f['date_facture']))) ?></td>
     <td>Dr <?= e($f['prenom'] . ' ' . $f['nom']) ?></td>
     <td><?= e(number_format((float)$f['montant'], 2, ',', ' ')) ?> €</td>
-    <td><?= e($f['moyen_paiement'] ?? '—') ?></td>
+    <td><?= e($f['moyen_paiement'] ?? 'Non renseigné') ?></td>
   </tr>
   <?php endforeach; ?>
   </tbody></table></div>

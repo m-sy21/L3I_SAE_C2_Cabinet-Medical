@@ -22,6 +22,9 @@
             <a href="prescriptions.php">Mes ordonnances</a>
             <a href="payments.php">Mes paiements</a>
           <?php endif; ?>
+          <?php if ($_SESSION['user']['role'] === 'praticien'): ?>
+            <a href="doctor_appointments.php">Mes RDV</a>
+          <?php endif; ?>
           <?php if ($_SESSION['user']['role'] === 'administrateur'): ?>
             <a href="admin_staff.php">Personnels</a>
           <?php endif; ?>
