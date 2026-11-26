@@ -5,7 +5,8 @@
 
     $idPatient = $_SESSION['user']['id_personne'];
 
-    $stmt = $pdo->prepare("SELECT o.id_ordonnance, o.date_emission, p.nom, p.prenom, s.libelle AS specialite
+    $stmt = $pdo->prepare("SELECT o.id_ordonnance, o.date_emission, p.nom, p.prenom,
+                                  COALESCE(s.libelle, 'Généraliste') AS specialite
                           FROM ORDONNANCE o
                           JOIN CONSULTATION c ON c.id_consultation = o.id_consultation
                           JOIN RENDEZ_VOUS r ON r.id_rdv = c.id_rdv
@@ -41,14 +42,14 @@
   <?php foreach ($ordonnances as $o): ?>
   <div class="card">
     <h2>Ordonnance du <?= e(date('d/m/Y', strtotime($o['date_emission']))) ?></h2>
-    <p>Dr <?= e($o['prenom'] . ' ' . $o['nom']) ?> (<?= e($o['specialite'] ?? '—') ?>)</p>
+    <p>Dr <?= e($o['prenom'] . ' ' . $o['nom']) ?> (<?= e($o['specialite']) ?>)</p>
     <div class="table-wrap"><table>
     <thead><tr><th>Médicament</th><th>Dosage</th><th>Posologie</th><th>Quantité</th></tr></thead>
     <tbody>
     <?php foreach ($medicaments[$o['id_ordonnance']] ?? [] as $m): ?>
     <tr>
       <td><?= e($m['nom']) ?></td>
-      <td><?= e($m['dosage'] ?? '—') ?></td>
+      <td><?= e($m['dosage'] ?? 'Non renseigné') ?></td>
       <td><?= e($m['posologie']) ?></td>
       <td><?= e($m['quantite']) ?></td>
     </tr>
