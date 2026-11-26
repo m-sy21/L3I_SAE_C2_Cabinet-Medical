@@ -11,11 +11,10 @@
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nom = trim($_POST['nom'] ?? '');
         $prenom = trim($_POST['prenom'] ?? '');
-        $email = strtolower(trim($_POST['email'] ?? ''));
         $date = $_POST['date_naissance'] ?? '';
         $telephone = trim($_POST['telephone'] ?? '');
         $role = $_POST['role'] ?? '';
-        $login = strtolower(trim($_POST['email'] ?? ''));
+        $login = strtolower(trim($_POST['login'] ?? ''));
         $password = $_POST['password'] ?? '';
         $rpps = trim($_POST['n_rpps'] ?? '');
         $specialite = $_POST['id_specialite'] ?? null;
@@ -31,10 +30,10 @@
                 $pdo->beginTransaction();
                 $personId = make_id('PER', 7);
                 $stmt = $pdo->prepare('INSERT INTO PERSONNE
-                    (id_personne, nom, prenom, date_naissance, email, telephone,login, mot_de_passe,role)
-                    VALUES (:id,:nom,:prenom,:date,:email,:tel,:pwd,:role)');
+                    (id_personne, nom, prenom, date_naissance, telephone,login, mot_de_passe,role)
+                    VALUES (:id,:nom,:prenom,:date,:tel,:login,:pwd,:role)');
                 $stmt->execute(['id'=>$personId,'nom'=>$nom,'prenom'=>$prenom,'date'=>$date,
-                    'email'=>$email,'tel'=>$telephone ?: null,'login'=>$email,
+                    'email'=>$email,'tel'=>$telephone ?: null,'login'=>$login,
                     'pwd'=>password_hash($password, PASSWORD_DEFAULT),'role'=>$role]);
 
                 if ($role === 'praticien') {
@@ -69,7 +68,7 @@
     <div class="grid two">
         <label>Nom<input name="nom" required></label>
         <label>Prénom<input name="prenom" required></label>
-        <label>E-mail<input type="email" name="email" required></label>
+        <label>E-mail<input type="email" name="login" required></label>
         <label>Téléphone<input name="telephone"></label>
         <label>Date de naissance<input type="date" name="date_naissance" required></label>
         <label>Mot de passe<input type="password" name="password" minlength="8" required></label>
