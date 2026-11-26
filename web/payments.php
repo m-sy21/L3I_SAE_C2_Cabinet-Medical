@@ -4,7 +4,6 @@
   require_patient();
 
     $idPatient = $_SESSION['user']['id_personne'];
-*
     $stmt = $pdo->prepare("SELECT COUNT(f.id_facture) AS nb_factures,
                                   COALESCE(SUM(f.montant), 0) AS total
                           FROM FACTURE f
@@ -14,7 +13,7 @@
     $stmt->execute(['patient' => $idPatient]);
     $resume = $stmt->fetch();
 
-    // Détail de chaque facture
+    // Détails de chaque facture
     $stmt = $pdo->prepare("SELECT f.id_facture, f.date_facture, f.montant, f.moyen_paiement,
                                   p.nom, p.prenom
                           FROM FACTURE f

@@ -23,12 +23,18 @@
                     $pdo->beginTransaction();
                     $personId = make_id('PER', 7);
                     $stmt = $pdo->prepare('INSERT INTO PERSONNE
-                        (id_personne, nom, prenom, date_naissance,telephone, login, mot_de_passe, role)
-                        VALUES (:id, :nom, :prenom, :date, :login, :tel)');
-                    $stmt->execute(['id'=>$personId, 'nom'=>$nom, 'prenom'=>$prenom,
-                        'date'=>$date, 'tel'=>$telephone ?: null, 'login'=>$login,
-                        'password'=>password_hash($password, PASSWORD_DEFAULT),
-                        'role'=>'patient']);
+                        (id_personne, nom, prenom, date_naissance, telephone, login, mot_de_passe, role)
+                        VALUES (:id, :nom, :prenom, :date, :tel, :login, :mot_de_passe, :role)');
+                    $stmt->execute([
+                        'id'           => $personId,
+                        'nom'          => $nom,
+                        'prenom'       => $prenom,
+                        'date'         => $date,
+                        'tel'          => $telephone ?: null,
+                        'login'        => $login,
+                        'mot_de_passe' => password_hash($password, PASSWORD_DEFAULT),
+                        'role'         => 'patient',
+                    ]);
                     $pdo->prepare('INSERT INTO PATIENT (id_patient) VALUES (:id)')
                         ->execute(['id'=>$personId]);
                     $pdo->commit();

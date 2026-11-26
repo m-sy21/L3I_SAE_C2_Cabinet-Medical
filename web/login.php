@@ -6,10 +6,7 @@
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $login = strtolower(trim($_POST['login'] ?? ''));
         $password = $_POST['password'] ?? '';
-        $stmt = $pdo->prepare('SELECT id_personne, login, mot_de_passe, role,
-                            , nom, prenom
-                            FROM PERSONNE 
-                            WHERE login = :login');
+        $stmt = $pdo->prepare('SELECT id_personne, login, mot_de_passe, role, nom, prenom FROM PERSONNE WHERE login = :login');
         $stmt->execute(['login'=>$login]);
         $user = $stmt->fetch();
 

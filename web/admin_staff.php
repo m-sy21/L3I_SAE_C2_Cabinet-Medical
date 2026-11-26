@@ -20,7 +20,7 @@
         $specialite = $_POST['id_specialite'] ?? null;
         $poste_accueil = $_POST['poste_accueil'] ?? null;
 
-        if (!$nom || !$prenom || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$date ||
+        if (!$nom || !$prenom || !filter_var($login, FILTER_VALIDATE_EMAIL) || !$date ||
             strlen($password) < 8 || !in_array($role, ['receptionniste', 'administrateur', 'praticien'], true)) {
             $error = 'Vérifiez les champs et le mot de passe (8 caractères minimum).';
         } elseif ($role === 'praticien' && (!$rpps || !$specialite)) {
@@ -33,7 +33,7 @@
                     (id_personne, nom, prenom, date_naissance, telephone,login, mot_de_passe,role)
                     VALUES (:id,:nom,:prenom,:date,:tel,:login,:pwd,:role)');
                 $stmt->execute(['id'=>$personId,'nom'=>$nom,'prenom'=>$prenom,'date'=>$date,
-                    'email'=>$email,'tel'=>$telephone ?: null,'login'=>$login,
+                    'tel'=>$telephone ?: null,'login'=>$login,
                     'pwd'=>password_hash($password, PASSWORD_DEFAULT),'role'=>$role]);
 
                 if ($role === 'praticien') {
