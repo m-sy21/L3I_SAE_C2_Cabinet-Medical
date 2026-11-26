@@ -50,7 +50,7 @@ WHERE NOT EXISTS (
 ORDER BY s.numero;
 
 -- Question 5. Quels sont les rendez-vous de la patiente connectée avec le login
--- « marie.dupont@mail.fr », avec le médecin et sa spécialité ?
+-- « mdupont », avec le médecin et sa spécialité ?
 -- Contexte : serveur web (espace patient) - jointures, LEFT JOIN
 SELECT r.date_heure, r.statut, med.nom AS medecin,
        COALESCE(sp.libelle, 'Généraliste') AS specialite
@@ -59,7 +59,7 @@ JOIN RENDEZ_VOUS r ON r.id_patient = pat.id_personne
 JOIN PRATICIEN pr ON pr.id_praticien = r.id_praticien
 JOIN PERSONNE med ON med.id_personne = pr.id_praticien
 LEFT JOIN SPECIALITE sp ON sp.id_specialite = pr.id_specialite
-WHERE pat.login = 'marie.dupont@mail.fr'
+WHERE pat.login = 'mdupont'
 ORDER BY r.date_heure DESC;
 
 -- Question 6. Quels médecins exercent au cabinet et quelle est leur spécialité ?
