@@ -26,7 +26,7 @@
                         (id_personne, nom, prenom, date_naissance,telephone, login, mot_de_passe, role)
                         VALUES (:id, :nom, :prenom, :date, :login, :tel)');
                     $stmt->execute(['id'=>$personId, 'nom'=>$nom, 'prenom'=>$prenom,
-                        'date'=>$date, 'tel'=>$telephone ?: null, 'login'=>$login
+                        'date'=>$date, 'tel'=>$telephone ?: null, 'login'=>$login,
                         'password'=>password_hash($password, PASSWORD_DEFAULT),
                         'role'=>'patient']);
                     $pdo->prepare('INSERT INTO PATIENT (id_patient) VALUES (:id)')
