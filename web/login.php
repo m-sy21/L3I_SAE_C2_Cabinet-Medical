@@ -30,10 +30,10 @@
 ?>
 <section class="form-card">
     <h1>Connexion</h1>
-    <p>Connectez-vous avec votre identifiant et votre mot de passe.</p>
+    <p>Connectez-vous avec votre adresse e-mail et votre mot de passe.</p>
     <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
     <form method="post">
-    <label>Identifiant<input name="login" required value="<?= e($_POST['login'] ?? '') ?>"></label>
+    <label>Identifiant<input type="email" name="login" required value="<?= e($_POST['login'] ?? '') ?>"></label>
     <label>Mot de passe<input type="password" name="password" required></label>
     <button class="button" type="submit">Se connecter</button>
     </form>
