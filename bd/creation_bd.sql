@@ -181,8 +181,7 @@ CREATE TABLE PRESCRIRE (
 -- 1. PERSONNE (10 personnes : 5 patients + 3 praticiens + 1 réceptionniste + 1 administrateur)
 --    login (adresse e-mail), mot_de_passe, role : compte du site web (NULL si la personne n'a pas de compte)
 --    mots de passe hachés avec bcrypt (password_hash de PHP) ; mot de passe de démonstration : motdepasse123
-INSERT INTO PERSONNE VALUES ('PER001', 'Fabiola Meriem', 'Ines', '2006-07-07', '0982736252', 'admin@cabinet.fr', '$2y$10$vfOngAlztfpT7yyKGYegQOHhsxvPXO5GrAb0Ut4JmnWXrfhINjSUS', 'administrateur');
-INSERT INTO PERSONNE VALUES ('PER0010', 'Dupont',    'Marie',    '1985-03-15', '0601020304', 'marie.dupont@mail.fr',    '$2y$10$fAmVunO.OB7AbvAGx3YkB.F62aY3F9W8wdSiPzY/gdYwh4F05Si1m', 'patient');
+INSERT INTO PERSONNE VALUES ('PER001', 'Dupont',    'Marie',    '1985-03-15', '0601020304', 'marie.dupont@mail.fr',    '$2y$10$fAmVunO.OB7AbvAGx3YkB.F62aY3F9W8wdSiPzY/gdYwh4F05Si1m', 'patient');
 INSERT INTO PERSONNE VALUES ('PER002', 'Martin',    'Lucas',    '1990-07-22', '0612131415', 'lucas.martin@mail.fr',    '$2y$10$PexJg5arAxjftWfSnz./AOoZBpjpFbfaxQXPY.RSFrdHb3mQtmYji', 'patient');
 INSERT INTO PERSONNE VALUES ('PER003', 'Bernard',   'Sophie',   '1978-11-30', '0623242526', 'sophie.bernard@mail.fr',  '$2y$10$udE/a3bX5fwTdac3tSpG1.pMFdI2VgYMzEH5W4J81FGIXGQY3nw7K', 'patient');
 INSERT INTO PERSONNE VALUES ('PER004', 'Petit',     'Thomas',   '2000-01-10', '0634353637', 'thomas.petit@mail.fr',    '$2y$10$sCP/8Q.FulmFEDT/KVpE8uHKF3Nf39YRDX9EpPMZE7CbtvWyvRN8K', 'patient');
@@ -192,6 +191,7 @@ INSERT INTO PERSONNE VALUES ('PER007', 'Rousseau',  'Claire',   '1982-04-12', '0
 INSERT INTO PERSONNE VALUES ('PER008', 'Faure',     'Antoine',  '1975-08-25', '0678798081', NULL,                      NULL,                                                           NULL);
 INSERT INTO PERSONNE VALUES ('PER009', 'Girard',    'Nathalie', '1988-12-03', '0689900112', 'nathalie.girard@mail.fr', '$2y$10$Fb2nlV.3/aTpB9QDLv5b4u2uMcXe5RsywtWb1Jev6poxSYSXT9PMa', 'receptionniste');
 INSERT INTO PERSONNE VALUES ('PER010', 'Lemoine',   'Pierre',   '1992-02-28', '0690011223', 'pierre.lemoine@mail.fr',  '$2y$10$BZ3ALOSNk2d.Yq.iZeijjeFI3E8p7vcmCM5wVXLJPMaule.PrMXV.', 'administrateur');
+INSERT INTO PERSONNE VALUES ('PER011', 'Fabiola Meriem', 'Ines', '2006-07-07', '0982736252', 'admin@cabinet.fr', '$2y$10$vfOngAlztfpT7yyKGYegQOHhsxvPXO5GrAb0Ut4JmnWXrfhINjSUS', 'administrateur');
 
 -- 2. SPECIALITE (4 spécialités)
 
