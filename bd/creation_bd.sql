@@ -1,7 +1,5 @@
--- =====================================================================
 --  SAÉ Cabinet médical - création de la base (DDL) et jeu de données (DML)
 --  PostgreSQL
--- =====================================================================
 
 -- 0. Types énumérés
 
@@ -16,11 +14,13 @@ CREATE TABLE PERSONNE (
     prenom          VARCHAR(50)     NOT NULL,
     date_naissance  DATE            NOT NULL,
     telephone       VARCHAR(15)     NULL,
-    login           VARCHAR(30)     NULL        UNIQUE,
+    login           VARCHAR(100)    NULL        UNIQUE,
     mot_de_passe    VARCHAR(255)    NULL,
     role            VARCHAR(20)     NULL,
     CONSTRAINT pk_personne PRIMARY KEY (id_personne),
     CONSTRAINT ck_personne_date CHECK (date_naissance >= '1900-01-01'),
+    -- le login est une adresse e-mail
+    CONSTRAINT ck_personne_login CHECK (login LIKE '%_@_%.__%'),
     CONSTRAINT ck_personne_role CHECK (
         role IN ('patient', 'praticien', 'receptionniste', 'administrateur')
     ),
@@ -179,19 +179,19 @@ CREATE TABLE PRESCRIRE (
 
 
 -- 1. PERSONNE (10 personnes : 5 patients + 3 praticiens + 1 réceptionniste + 1 administrateur)
---    login, mot_de_passe, role : compte du site web (NULL si la personne n'a pas de compte)
+--    login (adresse e-mail), mot_de_passe, role : compte du site web (NULL si la personne n'a pas de compte)
 --    mots de passe hachés avec bcrypt (password_hash de PHP) ; mot de passe de démonstration : motdepasse123
 
-INSERT INTO PERSONNE VALUES ('PER001', 'Dupont',    'Marie',    '1985-03-15', '0601020304', 'mdupont',   '$2y$10$fAmVunO.OB7AbvAGx3YkB.F62aY3F9W8wdSiPzY/gdYwh4F05Si1m', 'patient');
-INSERT INTO PERSONNE VALUES ('PER002', 'Martin',    'Lucas',    '1990-07-22', '0612131415', 'lmartin',   '$2y$10$PexJg5arAxjftWfSnz./AOoZBpjpFbfaxQXPY.RSFrdHb3mQtmYji', 'patient');
-INSERT INTO PERSONNE VALUES ('PER003', 'Bernard',   'Sophie',   '1978-11-30', '0623242526', 'sbernard',  '$2y$10$udE/a3bX5fwTdac3tSpG1.pMFdI2VgYMzEH5W4J81FGIXGQY3nw7K', 'patient');
-INSERT INTO PERSONNE VALUES ('PER004', 'Petit',     'Thomas',   '2000-01-10', '0634353637', 'tpetit',    '$2y$10$sCP/8Q.FulmFEDT/KVpE8uHKF3Nf39YRDX9EpPMZE7CbtvWyvRN8K', 'patient');
-INSERT INTO PERSONNE VALUES ('PER005', 'Leroy',     'Camille',  '1995-06-18', '0645464748', 'cleroy',    '$2y$10$flsG..8vOTT1Kj.GP8P4aeEcuEuK2mwPIkjPeLucfqqTb14pM8CLe', 'patient');
-INSERT INTO PERSONNE VALUES ('PER006', 'Moreau',    'Jean',     '1970-09-05', '0656576869', 'jmoreau',   '$2y$10$8lw4.Ptnrc4px4fbZ9OM..lH1eUmM.0AMv9Iy9lFyYyQaIQcYyN4q', 'praticien');
-INSERT INTO PERSONNE VALUES ('PER007', 'Rousseau',  'Claire',   '1982-04-12', '0667687980', NULL,        NULL,                                                           NULL);
-INSERT INTO PERSONNE VALUES ('PER008', 'Faure',     'Antoine',  '1975-08-25', '0678798081', NULL,        NULL,                                                           NULL);
-INSERT INTO PERSONNE VALUES ('PER009', 'Girard',    'Nathalie', '1988-12-03', '0689900112', 'ngirard',   '$2y$10$Fb2nlV.3/aTpB9QDLv5b4u2uMcXe5RsywtWb1Jev6poxSYSXT9PMa', 'receptionniste');
-INSERT INTO PERSONNE VALUES ('PER010', 'Lemoine',   'Pierre',   '1992-02-28', '0690011223', 'plemoine',  '$2y$10$BZ3ALOSNk2d.Yq.iZeijjeFI3E8p7vcmCM5wVXLJPMaule.PrMXV.', 'administrateur');
+INSERT INTO PERSONNE VALUES ('PER001', 'Dupont',    'Marie',    '1985-03-15', '0601020304', 'marie.dupont@mail.fr',    '$2y$10$fAmVunO.OB7AbvAGx3YkB.F62aY3F9W8wdSiPzY/gdYwh4F05Si1m', 'patient');
+INSERT INTO PERSONNE VALUES ('PER002', 'Martin',    'Lucas',    '1990-07-22', '0612131415', 'lucas.martin@mail.fr',    '$2y$10$PexJg5arAxjftWfSnz./AOoZBpjpFbfaxQXPY.RSFrdHb3mQtmYji', 'patient');
+INSERT INTO PERSONNE VALUES ('PER003', 'Bernard',   'Sophie',   '1978-11-30', '0623242526', 'sophie.bernard@mail.fr',  '$2y$10$udE/a3bX5fwTdac3tSpG1.pMFdI2VgYMzEH5W4J81FGIXGQY3nw7K', 'patient');
+INSERT INTO PERSONNE VALUES ('PER004', 'Petit',     'Thomas',   '2000-01-10', '0634353637', 'thomas.petit@mail.fr',    '$2y$10$sCP/8Q.FulmFEDT/KVpE8uHKF3Nf39YRDX9EpPMZE7CbtvWyvRN8K', 'patient');
+INSERT INTO PERSONNE VALUES ('PER005', 'Leroy',     'Camille',  '1995-06-18', '0645464748', 'camille.leroy@mail.fr',   '$2y$10$flsG..8vOTT1Kj.GP8P4aeEcuEuK2mwPIkjPeLucfqqTb14pM8CLe', 'patient');
+INSERT INTO PERSONNE VALUES ('PER006', 'Moreau',    'Jean',     '1970-09-05', '0656576869', 'jean.moreau@mail.fr',     '$2y$10$8lw4.Ptnrc4px4fbZ9OM..lH1eUmM.0AMv9Iy9lFyYyQaIQcYyN4q', 'praticien');
+INSERT INTO PERSONNE VALUES ('PER007', 'Rousseau',  'Claire',   '1982-04-12', '0667687980', NULL,                      NULL,                                                           NULL);
+INSERT INTO PERSONNE VALUES ('PER008', 'Faure',     'Antoine',  '1975-08-25', '0678798081', NULL,                      NULL,                                                           NULL);
+INSERT INTO PERSONNE VALUES ('PER009', 'Girard',    'Nathalie', '1988-12-03', '0689900112', 'nathalie.girard@mail.fr', '$2y$10$Fb2nlV.3/aTpB9QDLv5b4u2uMcXe5RsywtWb1Jev6poxSYSXT9PMa', 'receptionniste');
+INSERT INTO PERSONNE VALUES ('PER010', 'Lemoine',   'Pierre',   '1992-02-28', '0690011223', 'pierre.lemoine@mail.fr',  '$2y$10$BZ3ALOSNk2d.Yq.iZeijjeFI3E8p7vcmCM5wVXLJPMaule.PrMXV.', 'administrateur');
 
 -- 2. SPECIALITE (4 spécialités)
 
