@@ -65,7 +65,6 @@
         return 'Navigateur inconnu';
     }
 
-    // Petites flèches SVG utilisées dans les liens et boutons
     function icone_fleche(string $sens): string {
         $chemin = $sens === 'gauche'
             ? 'M19 12H6M11 6l-6 6 6 6'

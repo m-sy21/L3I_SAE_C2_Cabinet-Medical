@@ -28,7 +28,6 @@
                     $pdo->rollBack();
                     $error = 'Ce créneau semble déjà pris. Choisissez une autre heure.';
                 } else {
-                    //Salle libre à l'heure séléctionnée tirée au hasard)
                     $salleStmt = $pdo->prepare("SELECT s.id_salle FROM SALLE s
                         WHERE NOT EXISTS (
                             SELECT 1 FROM RENDEZ_VOUS r
@@ -76,6 +75,5 @@
         <label>Date et heure<input type="datetime-local" name="date_heure" required min="<?= date('Y-m-d\TH:i') ?>" value="<?= e($_POST['date_heure'] ?? '') ?>"></label>
         <button class="button" type="submit">Confirmer le rendez-vous</button>
         </form>
-        <p class="muted">Cette première version vérifie les rendez-vous du même médecin au même horaire exact. La durée des consultations n'est pas définie dans le schéma du rapport.</p>
     </section>
 <?php require 'includes/footer.php'; ?>

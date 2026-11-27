@@ -44,7 +44,6 @@ class ClientCMP:
     def __init__(self, hote, port, delai=10):
         self.delai = delai
         trace(f"connexion à {hote}:{port}")
-        # Chaque erreur réseau courante est traduite en un message clair
         try:
             self.sock = socket.create_connection((hote, port), timeout=delai)
         except socket.gaierror:
@@ -219,7 +218,6 @@ def scanner(client):
         print(f"  Présence confirmée : {prenom} {nom}, RDV à {heure} avec Dr {medecin}, salle {salle}.")
     else:
         afficher_erreur(code, d)
-        # Selon la réponse du serveur, on enchaîne sur un autre échange
         if code in (404, 410, 412) and input("  Prendre un nouveau rendez-vous ? (o/n) ").lower() == "o":
             prendre_rdv(client)
 
@@ -331,7 +329,6 @@ def main():
         sys.exit(f"Impossible de joindre le serveur : {e}")
 
     try:
-        # 1. Identification du poste (identifier ≠ authentifier : pas de mot de passe)
         verif_id = v_id("PER", "PER009")
         if args.id and verif_id(args.id):
             print(f"Option --id refusée : {verif_id(args.id)}")
@@ -346,7 +343,6 @@ def main():
             return
         print(f"Poste identifié : réceptionniste {d[1]} {d[0]}.")
 
-        # 2. Échanges
         while True:
             print("\n=== Poste d'accueil ===")
             for i, (titre, _) in enumerate(MENU, 1):
@@ -368,7 +364,6 @@ def main():
     except KeyboardInterrupt:
         print()
     finally:
-        # 3. Fermeture propre de l'échange
         client.fermer()
 
 

@@ -77,7 +77,7 @@
         <option value="administrateur">Administrateur</option>
         <option value="praticien">Praticien</option>
         </select></label>
-        <label>Role à l'accueil(si receptionniste)<input name="poste_accueil"></label>
+        <label>Rôle à l'accueil (si réceptionniste)<input name="poste_accueil"></label>
         <label>Numéro RPPS (si praticien)<input name="n_rpps"></label>
         <label>Spécialité (si praticien)<select name="id_specialite">
         <option value="">Choisir</option>
