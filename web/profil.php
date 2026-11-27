@@ -6,7 +6,7 @@
     $id   = $_SESSION['user']['id_personne'];
     $role = $_SESSION['user']['role'];
 
-    // ---------- Traitement des formulaires ----------
+    // Traitement des formulaires
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $action = $_POST['action'] ?? '';
 
@@ -50,7 +50,7 @@
         exit;
     }
 
-    // ---------- Informations de la personne ----------
+    // Informations de la personne
     $stmt = $pdo->prepare("SELECT p.nom, p.prenom, p.date_naissance, p.telephone, p.login, p.role,
                                   pa.numero_secu, pr.n_rpps, s.libelle AS specialite, re.poste_accueil
                            FROM PERSONNE p
@@ -65,7 +65,7 @@
     $roles = ['patient' => 'Patient', 'praticien' => 'Praticien',
               'receptionniste' => 'Réceptionniste', 'administrateur' => 'Administrateur'];
 
-    // ---------- Raccourcis (avec quelques chiffres) ----------
+    // Raccourcis (avec quelques chiffres)
     $raccourcis = [];
 
     if ($role === 'patient') {
@@ -115,7 +115,6 @@
     preg_match('/^./u', $moi['prenom'], $p1);
     preg_match('/^./u', $moi['nom'], $n1);
     $initiales = ($p1[0] ?? '') . ($n1[0] ?? '');
-
     $pageTitle = 'Mon profil';
     require 'includes/header.php';
 ?>
