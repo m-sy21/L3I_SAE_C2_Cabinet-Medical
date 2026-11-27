@@ -46,6 +46,7 @@
           <?php endif; ?>
           <?php if (in_array($_SESSION['user']['role'], ['administrateur', 'receptionniste'], true)): ?>
             <a href="planning.php">Planning du cabinet</a>
+            <a href="salles.php">Salles libres</a>
           <?php endif; ?>
           <a class="nav-user" href="profil.php">
             <svg class="icone-user" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.6 20.2C4.5 15.9 8 13.2 12 13.2s7.5 2.7 8.4 7a1 1 0 0 1-1 1.2H4.6a1 1 0 0 1-1-1.2z"/></svg>
