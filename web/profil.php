@@ -131,7 +131,7 @@
     <a class="card raccourci" href="<?= e($lien) ?>">
       <span class="eyebrow"><?= e($titre) ?></span>
       <?php if ($chiffre !== ''): ?><strong><?= e((string) $chiffre) ?></strong><?php endif; ?>
-      <span class="muted"><?= e($texte) ?> →</span>
+      <span class="muted"><?= e($texte) ?> <?= icone_fleche('droite') ?></span>
     </a>
   <?php endforeach; ?>
 </div>

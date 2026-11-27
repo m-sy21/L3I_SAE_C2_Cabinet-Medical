@@ -141,12 +141,12 @@
 <?php endif; ?>
 
 <div class="cal-nav">
-  <a class="button secondary" href="?jour=<?= e($avant . $suite) ?>">← Semaine précédente</a>
+  <a class="button secondary" href="?jour=<?= e($avant . $suite) ?>"><?= icone_fleche('gauche') ?> Semaine précédente</a>
   <div class="cal-titre">
     Semaine du <?= e($lundi->format('d/m')) ?> au <?= e($vendredi->format('d/m/Y')) ?>
     <span><?= $nbRdv ?> rendez-vous</span>
   </div>
-  <a class="button secondary" href="?jour=<?= e($apres . $suite) ?>">Semaine suivante →</a>
+  <a class="button secondary" href="?jour=<?= e($apres . $suite) ?>">Semaine suivante <?= icone_fleche('droite') ?></a>
 </div>
 
 <div class="cal-legende">
