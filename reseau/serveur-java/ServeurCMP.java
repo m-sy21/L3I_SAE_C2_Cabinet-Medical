@@ -55,6 +55,10 @@ public class ServeurCMP {
                 }
                 new Thread(new GestionClient(client)).start();    // un thread par poste
             }
+        } catch (BindException e) {                               // port déjà utilisé (ou interdit) : message explicite, pas de pile d'erreurs
+            System.err.println("Erreur : impossible d'ouvrir le port " + PORT + " (" + e.getMessage() + ").");
+            System.err.println("Un autre programme utilise peut-être ce port : arrêtez-le ou choisissez un autre port avec -Dcmp.port=...");
+            System.exit(1);
         }
     }
 }
