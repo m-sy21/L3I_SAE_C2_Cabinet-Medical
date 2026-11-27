@@ -4,6 +4,7 @@
   require_patient();
 
     $idPatient = $_SESSION['user']['id_personne'];
+    $moyens = ['CB' => 'Carte bancaire', 'cheque' => 'Chèque', 'especes' => 'Espèces'];
     $stmt = $pdo->prepare("SELECT COUNT(f.id_facture) AS nb_factures,
                                   COALESCE(SUM(f.montant), 0) AS total
                           FROM FACTURE f
@@ -31,7 +32,7 @@
   <h1>Mes paiements</h1>
   <div class="card">
     <p>Factures reçues : <strong><?= e($resume['nb_factures']) ?></strong></p>
-    <p>Montant total payé : <strong><?= e(number_format((float)$resume['total'], 2, ',', ' ')) ?> €</strong></p>
+    <p>Montant total des factures : <strong><?= e(number_format((float)$resume['total'], 2, ',', ' ')) ?> €</strong></p>
   </div>
 
   <?php if (!$factures): ?><div class="card"><p>Vous n'avez pas encore de facture.</p></div><?php endif; ?>
@@ -44,7 +45,8 @@
     <td><?= e(date('d/m/Y', strtotime($f['date_facture']))) ?></td>
     <td>Dr <?= e($f['prenom'] . ' ' . $f['nom']) ?></td>
     <td><?= e(number_format((float)$f['montant'], 2, ',', ' ')) ?> €</td>
-    <td><?= e($f['moyen_paiement'] ?? 'Non renseigné') ?></td>
+    <?php $moyen = $f['moyen_paiement'] ?? ''; ?>
+    <td><?= e($moyens[$moyen] ?? ($moyen !== '' ? $moyen : 'Non renseigné')) ?></td>
   </tr>
   <?php endforeach; ?>
   </tbody></table></div>
