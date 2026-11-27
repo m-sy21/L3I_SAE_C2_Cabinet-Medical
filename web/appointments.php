@@ -15,6 +15,17 @@
                       ORDER BY r.date_heure DESC");
   $stmt->execute(['patient'=>$_SESSION['user']['id_personne']]);
   $rows = $stmt->fetchAll();
+
+  $stmt = $pdo->prepare("SELECT c.date_consultation, c.motif, p.nom, p.prenom
+                         FROM CONSULTATION c
+                         JOIN RENDEZ_VOUS r ON r.id_rdv = c.id_rdv
+                         JOIN PRATICIEN pr ON pr.id_praticien = r.id_praticien
+                         JOIN PERSONNE p ON p.id_personne = pr.id_praticien
+                         WHERE r.id_patient = :patient
+                         ORDER BY c.date_consultation DESC");
+  $stmt->execute(['patient'=>$_SESSION['user']['id_personne']]);
+  $consultations = $stmt->fetchAll();
+
   $libelles = ['confirme'=>'Confirmé', 'arrive'=>'Arrivé', 'honore'=>'Honoré', 'annule'=>'Annulé'];
   $pageTitle = 'Mes rendez-vous';
   require 'includes/header.php';
@@ -58,4 +69,20 @@
   </tr>
   <?php endforeach; ?>
   </tbody></table></div>
+
+  <h2>Mes consultations</h2>
+  <?php if (!$consultations): ?><div class="card"><p>Vous n'avez pas encore de consultation.</p></div><?php endif; ?>
+  <?php if ($consultations): ?>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Médecin</th><th>Motif</th></tr></thead>
+  <tbody>
+  <?php foreach ($consultations as $c): ?>
+  <tr>
+    <td><?= e(date('d/m/Y H:i', strtotime($c['date_consultation']))) ?></td>
+    <td>Dr <?= e($c['prenom'] . ' ' . $c['nom']) ?></td>
+    <td><?= e($c['motif'] ?? 'Non renseigné') ?></td>
+  </tr>
+  <?php endforeach; ?>
+  </tbody></table></div>
+  <?php endif; ?>
   <?php require 'includes/footer.php'; ?>
