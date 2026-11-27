@@ -86,7 +86,7 @@
   <p>
     Avec <strong>Dr <?= e($rdv['prenom'] . ' ' . $rdv['nom']) ?></strong><br>
     Actuellement le <strong><?= e(date('d/m/Y à H:i', strtotime($rdv['date_heure']))) ?></strong>
-    (salle <?= e($rdv['salle'] ?? '—') ?>)
+    (salle <?= e($rdv['salle'] ?? 'Non renseignée') ?>)
   </p>
   <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
   <form method="post">

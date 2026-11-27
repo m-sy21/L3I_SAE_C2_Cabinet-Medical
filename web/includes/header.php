@@ -32,6 +32,7 @@
         <?php if (!empty($_SESSION['user'])): ?>
           <?php if ($_SESSION['user']['role'] === 'patient'): ?>
             <a href="appointments.php">Mes rendez-vous</a>
+            <a href="planning.php">Agenda des médecins</a>
             <a href="prescriptions.php">Mes ordonnances</a>
             <a href="payments.php">Mes paiements</a>
           <?php endif; ?>
@@ -41,6 +42,7 @@
           <?php endif; ?>
           <?php if ($_SESSION['user']['role'] === 'administrateur'): ?>
             <a href="admin_staff.php">Personnels</a>
+            <a href="admin_stats.php">Statistiques</a>
           <?php endif; ?>
           <?php if (in_array($_SESSION['user']['role'], ['administrateur', 'receptionniste'], true)): ?>
             <a href="planning.php">Planning du cabinet</a>
