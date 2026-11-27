@@ -1,7 +1,7 @@
 <?php
     require_once 'config.php';
     require_once 'includes/functions.php';
-    require_role('praticien', 'administrateur', 'receptionniste');
+    require_role('patient', 'praticien', 'administrateur', 'receptionniste');
 
     $role = $_SESSION['user']['role'];
 
@@ -56,6 +56,26 @@
         if ($r['statut'] !== 'annule') $nbRdv++;
     }
 
+    // Accueil : patients déjà arrivés sur la semaine affichée
+    $arrives = [];
+    if (in_array($role, ['administrateur', 'receptionniste'], true)) {
+        $sqlArrives = "SELECT r.date_heure, pat.nom AS nom_patient, pat.prenom AS prenom_patient,
+                              med.nom AS nom_medecin, s.numero AS salle
+                       FROM RENDEZ_VOUS r
+                       JOIN PERSONNE pat ON pat.id_personne = r.id_patient
+                       JOIN PERSONNE med ON med.id_personne = r.id_praticien
+                       LEFT JOIN SALLE s ON s.id_salle = r.id_salle
+                       WHERE r.statut = 'arrive'
+                         AND r.date_heure >= :debut AND r.date_heure < :fin";
+        if ($medecin !== '') {
+            $sqlArrives .= " AND r.id_praticien = :medecin";
+        }
+        $sqlArrives .= " ORDER BY r.date_heure";
+        $stmtArrives = $pdo->prepare($sqlArrives);
+        $stmtArrives->execute($params);
+        $arrives = $stmtArrives->fetchAll();
+    }
+
     // Créneaux affichés : de 8h à 18h, par demi-heure
     // Horaires d'ouverture du cabinet : 9h-12h et 14h-17h
     $creneaux = [];
@@ -76,7 +96,8 @@
     $apres = (clone $lundi)->modify('+7 days')->format('Y-m-d');
     $vendredi = (clone $lundi)->modify('+4 days');
 
-    $pageTitle = $role === 'praticien' ? 'Mon planning' : 'Planning du cabinet';
+    $pageTitle = $role === 'praticien' ? 'Mon planning'
+               : ($role === 'patient' ? 'Agenda des médecins' : 'Planning du cabinet');
     require 'includes/header.php';
 ?>
 <h1><?= e($pageTitle) ?></h1>
@@ -95,6 +116,29 @@
   <?php endif; ?>
   <button class="button" type="submit">Afficher</button>
 </form>
+
+<?php if (in_array($role, ['administrateur', 'receptionniste'], true)): ?>
+<section class="card">
+  <h2>Patients arrivés cette semaine</h2>
+  <?php if (!$arrives): ?>
+    <p class="muted">Aucun patient arrivé sur cette semaine.</p>
+  <?php else: ?>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Heure</th><th>Patient</th><th>Médecin</th><th>Salle</th></tr></thead>
+    <tbody>
+    <?php foreach ($arrives as $a): ?>
+      <tr>
+        <td><?= e(date('d/m/Y H:i', strtotime($a['date_heure']))) ?></td>
+        <td><?= e($a['prenom_patient'] . ' ' . $a['nom_patient']) ?></td>
+        <td>Dr <?= e($a['nom_medecin']) ?></td>
+        <td><?= e($a['salle'] ?? 'Non renseignée') ?></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table></div>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
 
 <div class="cal-nav">
   <a class="button secondary" href="?jour=<?= e($avant . $suite) ?>">← Semaine précédente</a>
@@ -140,10 +184,10 @@
               <div class="cal-rdv cal-<?= e($r['statut']) ?>"
                    title="<?= e($libelles[$r['statut']] . ' · ' . date('H:i', strtotime($r['date_heure']))) ?>">
                 <strong><?= e(date('H:i', strtotime($r['date_heure']))) ?></strong>
-                <?= e($r['prenom_patient'] . ' ' . $r['nom_patient']) ?>
+                <?php if ($role === 'patient'): ?>Rendez-vous<?php else: ?><?= e($r['prenom_patient'] . ' ' . $r['nom_patient']) ?><?php endif; ?>
                 <small>
                   <?php if ($medecin === ''): ?>Dr <?= e($r['nom_medecin']) ?> · <?php endif; ?>
-                  Salle <?= e($r['salle'] ?? '—') ?>
+                  Salle <?= e($r['salle'] ?? 'Non renseignée') ?>
                 </small>
               </div>
             <?php endforeach; ?>
