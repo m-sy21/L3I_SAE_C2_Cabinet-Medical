@@ -1,9 +1,6 @@
-/* =====================================================================
-   Healoo – feuille de style du site
-   Projet SAE L3 Informatique – 2026-2027
-   ===================================================================== */
+/* Healoo : feuille de style du site (projet SAE L3 Informatique, 2026-2027) */
 
-/* ---------- 1. Bases ---------- */
+/* 1. Bases */
 * { box-sizing: border-box; }
 
 /* La page occupe toujours toute la hauteur de l'écran :
@@ -24,7 +21,7 @@ body {
   margin: 42px auto;
 }
 
-/* ---------- 2. En-tête ---------- */
+/* 2. En-tête */
 .topbar {
   position: sticky;
   top: 0;
@@ -109,7 +106,7 @@ body {
   color: #173b59;
 }
 
-/* ---------- 3. Pied de page ---------- */
+/* 3. Pied de page */
 .footer {
   flex-shrink: 0;
   padding: 28px 20px;
@@ -127,7 +124,7 @@ body {
 .footer a { color: #fff; font-weight: 700; text-decoration: underline; }
 .footer a:hover { color: #b9cfe0; }
 
-/* ---------- 4. Titres et textes ---------- */
+/* 4. Titres et textes */
 .container > h1 { color: #173b59; margin-bottom: 22px; }
 .container > h1::after {
   content: "";
@@ -152,7 +149,7 @@ body {
   cursor: pointer;
 }
 
-/* ---------- 5. Bandeau d'accueil ---------- */
+/* 5. Bandeau d'accueil */
 .hero {
   position: relative;
   overflow: hidden;
@@ -178,7 +175,7 @@ body {
 .hero p { max-width: 650px; color: #4f6478; }
 .hero .eyebrow { color: #25a3a0; }
 
-/* ---------- 6. Boutons ---------- */
+/* 6. Boutons */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .button {
   display: inline-block;
@@ -217,7 +214,7 @@ body {
 .pill-annuler { background: #fdecea; color: #b03a2e; }
 .pill-annuler:hover { background: #f9d6d2; }
 
-/* ---------- 7. Grilles et cartes ---------- */
+/* 7. Grilles et cartes */
 .grid { display: grid; gap: 18px; }
 .grid.two { grid-template-columns: repeat(2, 1fr); }
 .grid.three { grid-template-columns: repeat(3, 1fr); }
@@ -233,7 +230,7 @@ body {
 .grid .card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px #18334a17; }
 .card h2 { margin-top: 0; font-size: 21px; color: #234b68; }
 
-/* ---------- 8. Formulaires ---------- */
+/* 8. Formulaires */
 .form-card { max-width: 560px; margin: 20px auto; padding: 28px; border-top: 4px solid #1d6488; }
 .form-card.wide { max-width: 850px; }
 .form-card h1 { margin-top: 0; }
@@ -273,7 +270,7 @@ select:focus { outline: 0; border-color: #1d6488; box-shadow: 0 0 0 3px #1d64882
 }
 .qty-button:hover { background: #e8f2f8; }
 
-/* ---------- 9. Messages ---------- */
+/* 9. Messages */
 .alert {
   margin: 0 0 18px;
   padding: 12px 15px;
@@ -285,7 +282,7 @@ select:focus { outline: 0; border-color: #1d6488; box-shadow: 0 0 0 3px #1d64882
 }
 .alert.error { border-left-color: #c0392b; background: #fff0ef; color: #923b32; }
 
-/* ---------- 10. Tableaux ---------- */
+/* 10. Tableaux */
 .table-wrap {
   overflow-x: auto;
   border: 1px solid #e3e9ef;
@@ -300,14 +297,14 @@ th { background: #f7f9fb; color: #496176; font-size: 13px; text-transform: upper
 tbody tr { transition: background .12s; }
 tbody tr:hover { background: #f7fafd; }
 
-/* ---------- 11. Badges de statut ---------- */
+/* 11. Badges de statut */
 .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 .badge-confirme { background: #e3eefb; color: #1d5d9b; }
 .badge-arrive { background: #fff2dc; color: #a0620a; }
 .badge-honore { background: #e3f4e8; color: #23703c; }
 .badge-annule { background: #eef0f3; color: #6b7684; }
 
-/* ---------- 12. Planning (calendrier de la semaine) ---------- */
+/* 12. Planning (calendrier de la semaine) */
 .cal-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 10px 0 14px; }
 .cal-titre { text-align: center; font-size: 19px; font-weight: 700; color: #173b59; }
 .cal-titre span { display: block; font-size: 14px; font-weight: 400; color: #69788b; }
@@ -340,7 +337,7 @@ table.calendrier tbody tr:hover { background: transparent; }
 .cal-honore { background: #e3f4e8; color: #23703c; border-color: #2f8a4c; }
 .cal-annule { background: #eef0f3; color: #6b7684; border-color: #a3adb8; text-decoration: line-through; }
 
-/* ---------- 13. Mon profil ---------- */
+/* 13. Mon profil */
 .profil-tete { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
 .profil-tete h1 { margin: 0 0 6px; }
 .avatar {
@@ -365,7 +362,7 @@ table.calendrier tbody tr:hover { background: transparent; }
 .infos dt { color: #69788b; font-size: 14px; }
 .infos dd { margin: 0; font-weight: 600; }
 
-/* ---------- 14. Petits écrans (téléphone) ---------- */
+/* 14. Petits écrans (téléphone) */
 @media (max-width: 700px) {
   .topbar { flex-direction: column; align-items: flex-start; }
   .grid.two,
@@ -375,9 +372,7 @@ table.calendrier tbody tr:hover { background: transparent; }
   .search { flex-direction: column; }
 }
 
-/* =====================================================================
-   15. Thème sombre (activé par le bouton lune du menu)
-   ===================================================================== */
+/* 15. Thème sombre (activé par le bouton lune du menu) */
 body.theme-sombre { background: #0f1a24; color: #dbe6ef; }
 .theme-sombre .topbar,
 .theme-sombre .footer { background: #0a131b; }
