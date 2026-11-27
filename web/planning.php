@@ -56,7 +56,6 @@
         if ($r['statut'] !== 'annule') $nbRdv++;
     }
 
-    // Accueil : patients déjà arrivés sur la semaine affichée
     $arrives = [];
     if (in_array($role, ['administrateur', 'receptionniste'], true)) {
         $sqlArrives = "SELECT r.date_heure, pat.nom AS nom_patient, pat.prenom AS prenom_patient,
@@ -90,7 +89,6 @@
     $joursNoms = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
     $libelles = ['confirme' => 'Confirmé', 'arrive' => 'Arrivé', 'honore' => 'Honoré', 'annule' => 'Annulé'];
 
-    // Liens semaine précédente / suivante / aujourd'hui
     $suite = $medecin !== '' && $role !== 'praticien' ? '&medecin=' . urlencode($medecin) : '';
     $avant = (clone $lundi)->modify('-7 days')->format('Y-m-d');
     $apres = (clone $lundi)->modify('+7 days')->format('Y-m-d');
@@ -121,7 +119,7 @@
 <section class="card">
   <h2>Patients arrivés cette semaine</h2>
   <?php if (!$arrives): ?>
-    <p class="muted">Aucun patient arrivé sur cette semaine.</p>
+    <p class="muted">Aucun patient arrivé cette semaine.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
     <thead><tr><th>Heure</th><th>Patient</th><th>Médecin</th><th>Salle</th></tr></thead>
