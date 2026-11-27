@@ -15,6 +15,7 @@
                       ORDER BY r.date_heure DESC");
   $stmt->execute(['patient'=>$_SESSION['user']['id_personne']]);
   $rows = $stmt->fetchAll();
+  $libelles = ['confirme'=>'Confirmé', 'arrive'=>'Arrivé', 'honore'=>'Honoré', 'annule'=>'Annulé'];
   $pageTitle = 'Mes rendez-vous';
   require 'includes/header.php';
 ?>
@@ -24,7 +25,7 @@
   <div class="table-wrap"><table>
   <thead><tr><th>Date</th><th>Médecin</th><th>Spécialité</th><th>Salle</th><th>Statut</th><th>QR code</th><th>Action</th></tr></thead>
   <tbody>
-  <?php 
+  <?php
       foreach ($rows as $r):
       $actif = in_array($r['statut'], ['confirme', 'arrive'], true) && strtotime($r['date_heure']) > time();
   ?>
@@ -33,7 +34,7 @@
   <td>Dr <?= e($r['prenom'] . ' ' . $r['nom']) ?></td>
   <td><?= e($r['specialite']) ?></td>
   <td><?= e($r['numero_salle'] ?? 'Non renseignée') ?></td>
-  <td><?= e($r['statut']) ?></td>
+  <td><span class="badge badge-<?= e($r['statut']) ?>"><?= e($libelles[$r['statut']] ?? $r['statut']) ?></span></td>
   <td>
   <?php if ($actif): ?>
     <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&amp;data=<?= urlencode($r['jeton_qrcode']) ?>"
@@ -43,10 +44,15 @@
   </td>
   <td>
   <?php if ($actif): ?>
-    <form method="post" action="cancel.php" onsubmit="return confirm('Annuler ce rendez-vous ?')">
-      <input type="hidden" name="id_rdv" value="<?= e($r['id_rdv']) ?>">
-      <button class="link-button" type="submit">Annuler</button>
-    </form>
+    <div class="actions-rdv">
+      <?php if ($r['statut'] === 'confirme'): ?>
+        <a class="pill pill-modifier" href="modifier_rdv.php?id=<?= e($r['id_rdv']) ?>">Modifier</a>
+      <?php endif; ?>
+      <form method="post" action="cancel.php" onsubmit="return confirm('Annuler ce rendez-vous ?')">
+        <input type="hidden" name="id_rdv" value="<?= e($r['id_rdv']) ?>">
+        <button class="pill pill-annuler" type="submit">Annuler</button>
+      </form>
+    </div>
   <?php else: ?>Aucune action<?php endif; ?>
   </td>
   </tr>
