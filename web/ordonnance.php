@@ -124,7 +124,7 @@
     <p class="eyebrow">RENDEZ-VOUS</p>
     <h2>RDV du <?= e(date('d/m/Y H:i', strtotime($rdv['date_heure']))) ?> avec <?= e($rdv['prenom_patient'] . ' ' . $rdv['nom_patient']) ?></h2>
     <p><?= e($rdv['statut']) ?><?php if ($rdv['numero_salle'] !== null): ?> · Salle <?= e($rdv['numero_salle']) ?><?php endif; ?></p>
-    <p><a class="text-link" href="doctor_appointments.php">← Mes rendez-vous</a></p>
+    <p><a class="text-link" href="doctor_appointments.php"><?= icone_fleche('gauche') ?> Mes rendez-vous</a></p>
   </div>
 
   <h2>Médicaments</h2>

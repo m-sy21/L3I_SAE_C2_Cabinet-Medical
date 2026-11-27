@@ -37,7 +37,7 @@
     <td><?= e($r['prenom'] . ' ' . $r['nom']) ?></td>
     <td><?= e($r['numero_salle'] ?? 'Non renseignée') ?></td>
     <td><span class="badge badge-<?= e($r['statut']) ?>"><?= e($libelles[$r['statut']] ?? $r['statut']) ?></span></td>
-    <td><a class="text-link" href="ordonnance.php?id_rdv=<?= urlencode($r['id_rdv']) ?>">Ordonnance →</a></td>
+    <td><a class="text-link" href="ordonnance.php?id_rdv=<?= urlencode($r['id_rdv']) ?>">Ordonnance <?= icone_fleche('droite') ?></a></td>
   </tr>
   <?php endforeach; ?>
   </tbody></table></div>

@@ -89,7 +89,7 @@
         <h2>Dr <?= e($doctor['prenom'] . ' ' . $doctor['nom']) ?></h2>
         <p><?= e($doctor['specialite'] ?? 'Spécialité non renseignée') ?></p>
         <?php if (!empty($_SESSION['user']) && $_SESSION['user']['role'] === 'patient'): ?>
-          <a class="text-link" href="book.php?doctor=<?= urlencode($doctor['id_praticien']) ?>">Prendre rendez-vous →</a>
+          <a class="text-link" href="book.php?doctor=<?= urlencode($doctor['id_praticien']) ?>">Prendre rendez-vous <?= icone_fleche('droite') ?></a>
         <?php endif; ?>
       </article>
     <?php endforeach; ?>
