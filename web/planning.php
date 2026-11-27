@@ -1,7 +1,7 @@
 <?php
     require_once 'config.php';
     require_once 'includes/functions.php';
-    require_role('praticien', 'administrateur', 'receptionniste');
+    require_role('patient', 'praticien', 'administrateur', 'receptionniste');
 
     $role = $_SESSION['user']['role'];
 
@@ -76,7 +76,8 @@
     $apres = (clone $lundi)->modify('+7 days')->format('Y-m-d');
     $vendredi = (clone $lundi)->modify('+4 days');
 
-    $pageTitle = $role === 'praticien' ? 'Mon planning' : 'Planning du cabinet';
+    $pageTitle = $role === 'praticien' ? 'Mon planning'
+               : ($role === 'patient' ? 'Agenda des médecins' : 'Planning du cabinet');
     require 'includes/header.php';
 ?>
 <h1><?= e($pageTitle) ?></h1>
@@ -140,10 +141,10 @@
               <div class="cal-rdv cal-<?= e($r['statut']) ?>"
                    title="<?= e($libelles[$r['statut']] . ' · ' . date('H:i', strtotime($r['date_heure']))) ?>">
                 <strong><?= e(date('H:i', strtotime($r['date_heure']))) ?></strong>
-                <?= e($r['prenom_patient'] . ' ' . $r['nom_patient']) ?>
+                <?php if ($role === 'patient'): ?>Rendez-vous<?php else: ?><?= e($r['prenom_patient'] . ' ' . $r['nom_patient']) ?><?php endif; ?>
                 <small>
                   <?php if ($medecin === ''): ?>Dr <?= e($r['nom_medecin']) ?> · <?php endif; ?>
-                  Salle <?= e($r['salle'] ?? '—') ?>
+                  Salle <?= e($r['salle'] ?? 'Non renseignée') ?>
                 </small>
               </div>
             <?php endforeach; ?>
