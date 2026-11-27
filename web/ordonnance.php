@@ -32,11 +32,13 @@
     $medicaments = $stmt->fetchAll();
 
     $prescrits = [];
+    $posologies = [];
     if ($idOrdonnance !== null) {
-        $stmt = $pdo->prepare('SELECT id_medicament, quantite FROM PRESCRIRE WHERE id_ordonnance = :ordonnance');
+        $stmt = $pdo->prepare('SELECT id_medicament, posologie, quantite FROM PRESCRIRE WHERE id_ordonnance = :ordonnance');
         $stmt->execute(['ordonnance' => $idOrdonnance]);
         foreach ($stmt->fetchAll() as $row) {
             $prescrits[$row['id_medicament']] = (int) $row['quantite'];
+            $posologies[$row['id_medicament']] = (string) $row['posologie'];
         }
     }
 
@@ -99,7 +101,7 @@
                 $stmt->execute([
                     'ordonnance' => $idOrdonnance,
                     'medicament' => $idMedicament,
-                    'posologie' => '',
+                    'posologie' => $posologies[$idMedicament] ?? 'À préciser',
                     'quantite' => $quantite
                 ]);
             }
@@ -130,13 +132,14 @@
   <form method="post">
     <input type="hidden" name="id_rdv" value="<?= e($idRdv) ?>">
     <div class="table-wrap"><table>
-    <thead><tr><th>Médicament</th><th>Dosage</th><th>Quantité</th></tr></thead>
+    <thead><tr><th>Médicament</th><th>Dosage</th><th>Posologie</th><th>Quantité</th></tr></thead>
     <tbody>
     <?php foreach ($medicaments as $m): ?>
       <?php $idMedicament = $m['id_medicament']; ?>
       <tr>
         <td><?= e($m['nom']) ?></td>
         <td><?= e($m['dosage'] ?? 'Non renseigné') ?></td>
+        <td><?= e($posologies[$idMedicament] ?? 'À préciser') ?></td>
         <td>
           <div class="qty">
             <button class="qty-button" type="button" data-target="qty-<?= e($idMedicament) ?>" data-step="-1" aria-label="Diminuer la quantité de <?= e($m['nom']) ?>">−</button>
