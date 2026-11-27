@@ -11,8 +11,10 @@ d'une image de QR code : elle est décodée automatiquement.
 """
 import argparse
 import os
+import re
 import socket
 import sys
+from datetime import datetime
 
 
 class ClientCMP:
@@ -88,12 +90,71 @@ def lire_qr(saisie):
     return saisie
 
 
+# Vérification des données saisies, AVANT leur envoi au serveur.
+# Chaque fonction v_xxx renvoie None si la valeur est correcte, sinon le message d'erreur à afficher.
+# Les caractères spéciaux (« | » séparateur du protocole, « ; », « ' »...) sont refusés par ces formats.
+
+CRENEAUX = [f"{h:02d}:{m:02d}" for h in (9, 10, 11, 14, 15, 16) for m in (0, 30)]
+
+
+class Annule(Exception):
+    """L'utilisateur a laissé la saisie vide : on revient au menu."""
+
+
+def v_id(prefixe, exemple):
+    return lambda v: None if re.fullmatch(prefixe + r"\d{3}", v) else f"identifiant attendu de la forme {exemple}."
+
+
+def v_date(v):
+    try:
+        datetime.strptime(v, "%Y-%m-%d")
+        return None if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else "date attendue au format AAAA-MM-JJ."
+    except ValueError:
+        return "date invalide (format AAAA-MM-JJ, ex. 2026-10-22)."
+
+
+def v_heure(v):
+    return None if v in CRENEAUX else "heure invalide (créneaux de 30 min : 09:00 à 11:30 et 14:00 à 16:30)."
+
+
+def v_date_heure(v):
+    morceaux = v.split(" ")
+    if len(morceaux) != 2:
+        return "format attendu : AAAA-MM-JJ HH:MM (ex. 2026-10-22 09:30)."
+    return v_date(morceaux[0]) or v_heure(morceaux[1])
+
+
+def v_nom(v):
+    return None if re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ' -]{1,50}", v) else "nom invalide (lettres, espaces, tirets et apostrophes, 50 caractères maximum)."
+
+
+def v_jeton(v):
+    return None if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", v) else "QR code invalide (lettres, chiffres, _ et - uniquement, 64 caractères maximum)."
+
+
+def demander(invite, verifier):
+    """Pose la question jusqu'à obtenir une valeur correcte. Une saisie vide annule l'opération."""
+    while True:
+        valeur = input(invite).strip()
+        if not valeur:
+            raise Annule()
+        erreur = verifier(valeur)
+        if erreur is None:
+            return valeur
+        print(f"  Saisie refusée : {erreur} (ligne vide pour annuler)")
+
+
 #actions du menu
 
 def scanner(client):
-    jeton = lire_qr(input("QR code (texte ou chemin d'image) : ").strip())
+    saisie = demander("QR code (texte ou chemin d'image) : ", lambda v: None)
+    jeton = lire_qr(saisie)
     if not jeton:
         print("  QR code illisible.")
+        return
+    erreur = v_jeton(jeton)
+    if erreur:
+        print(f"  Saisie refusée : {erreur}")
         return
     code, _, d = client.envoyer("SCAN", jeton)
     if code == 200:
@@ -107,8 +168,8 @@ def scanner(client):
 
 
 def planning(client):
-    praticien = input("Identifiant du praticien (ex. PER006) : ").strip()
-    jour = input("Date (AAAA-MM-JJ) : ").strip()
+    praticien = demander("Identifiant du praticien (ex. PER006) : ", v_id("PER", "PER006"))
+    jour = demander("Date (AAAA-MM-JJ) : ", v_date)
     code, _, d = client.envoyer("PLANNING", praticien, jour)
     if code != 200:
         return afficher_erreur(code, d)
@@ -120,7 +181,7 @@ def planning(client):
 
 
 def rechercher_patient(client):
-    nom = input("Nom du patient : ").strip()
+    nom = demander("Nom du patient : ", v_nom)
     code, _, d = client.envoyer("PATIENT", nom)
     if code != 200:
         return afficher_erreur(code, d)
@@ -130,8 +191,8 @@ def rechercher_patient(client):
 
 
 def creneaux_libres(client, praticien=None, jour=None):
-    praticien = praticien or input("Identifiant du praticien (ex. PER008) : ").strip()
-    jour = jour or input("Date (AAAA-MM-JJ) : ").strip()
+    praticien = praticien or demander("Identifiant du praticien (ex. PER008) : ", v_id("PER", "PER008"))
+    jour = jour or demander("Date (AAAA-MM-JJ) : ", v_date)
     code, _, d = client.envoyer("CRENEAUX", praticien, jour)
     if code != 200:
         afficher_erreur(code, d)
@@ -142,12 +203,12 @@ def creneaux_libres(client, praticien=None, jour=None):
 
 
 def prendre_rdv(client):
-    patient = input("Identifiant du patient (ex. PER004) : ").strip()
-    praticien = input("Identifiant du praticien (ex. PER008) : ").strip()
-    jour = input("Date (AAAA-MM-JJ) : ").strip()
+    patient = demander("Identifiant du patient (ex. PER004) : ", v_id("PER", "PER004"))
+    praticien = demander("Identifiant du praticien (ex. PER008) : ", v_id("PER", "PER008"))
+    jour = demander("Date (AAAA-MM-JJ) : ", v_date)
     if not creneaux_libres(client, praticien, jour):
         return
-    heure = input("Heure choisie (HH:MM) : ").strip()
+    heure = demander("Heure choisie (HH:MM) : ", v_heure)
     code, _, d = client.envoyer("RDV", patient, praticien, f"{jour} {heure}")
     if code == 201:
         print(f"  Rendez-vous {d[0]} créé. QR code à remettre au patient : {d[1]}")
@@ -156,8 +217,8 @@ def prendre_rdv(client):
 
 
 def modifier_rdv(client):
-    rdv = input("Identifiant du rendez-vous (ex. RDV007) : ").strip()
-    date_heure = input("Nouvelle date et heure (AAAA-MM-JJ HH:MM) : ").strip()
+    rdv = demander("Identifiant du rendez-vous (ex. RDV007) : ", v_id("RDV", "RDV007"))
+    date_heure = demander("Nouvelle date et heure (AAAA-MM-JJ HH:MM) : ", v_date_heure)
     code, _, d = client.envoyer("MODIFIER", rdv, date_heure)
     if code == 200:
         print(f"  Rendez-vous déplacé au {d[1]}.")
@@ -166,7 +227,7 @@ def modifier_rdv(client):
 
 
 def annuler_rdv(client):
-    rdv = input("Identifiant du rendez-vous (ex. RDV007) : ").strip()
+    rdv = demander("Identifiant du rendez-vous (ex. RDV007) : ", v_id("RDV", "RDV007"))
     code, _, d = client.envoyer("ANNULER", rdv)
     print("  Rendez-vous annulé." if code == 200 else "", end="")
     if code != 200:
@@ -200,7 +261,14 @@ def main():
 
     try:
         # 1. Identification du poste (identifier ≠ authentifier : pas de mot de passe)
-        ident = args.id or input("Identifiant de la réceptionniste (ex. PER009) : ").strip()
+        verif_id = v_id("PER", "PER009")
+        if args.id and verif_id(args.id):
+            print(f"Option --id refusée : {verif_id(args.id)}")
+            return
+        try:
+            ident = args.id or demander("Identifiant de la réceptionniste (ex. PER009) : ", verif_id)
+        except Annule:
+            return
         code, _, d = client.envoyer("IDENT", ident)
         if code != 200:
             afficher_erreur(code, d)
@@ -217,7 +285,10 @@ def main():
             if choix == "0":
                 break
             if choix.isdigit() and 1 <= int(choix) <= len(MENU):
-                MENU[int(choix) - 1][1](client)
+                try:
+                    MENU[int(choix) - 1][1](client)
+                except Annule:
+                    print("  Opération annulée.")
             else:
                 print("  Choix invalide.")
     except (OSError, ConnectionError) as e:
