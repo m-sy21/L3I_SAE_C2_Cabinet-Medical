@@ -144,13 +144,13 @@
       <dt>Prénom</dt><dd><?= e($moi['prenom']) ?></dd>
       <dt>Date de naissance</dt><dd><?= e(date('d/m/Y', strtotime($moi['date_naissance']))) ?></dd>
       <dt>Login (e-mail)</dt><dd><?= e($moi['login']) ?></dd>
-      <dt>Téléphone</dt><dd><?= e($moi['telephone'] ?? '—') ?></dd>
+      <dt>Téléphone</dt><dd><?= e($moi['telephone'] ?? 'Non renseigné') ?></dd>
       <?php if ($moi['numero_secu']): ?>
         <dt>N° de sécurité sociale</dt><dd><?= e($moi['numero_secu']) ?></dd>
       <?php endif; ?>
       <?php if ($moi['n_rpps']): ?>
         <dt>N° RPPS</dt><dd><?= e($moi['n_rpps']) ?></dd>
-        <dt>Spécialité</dt><dd><?= e($moi['specialite'] ?? '—') ?></dd>
+        <dt>Spécialité</dt><dd><?= e($moi['specialite'] ?? 'Non renseignée') ?></dd>
       <?php endif; ?>
       <?php if ($moi['poste_accueil']): ?>
         <dt>Poste d'accueil</dt><dd><?= e($moi['poste_accueil']) ?></dd>

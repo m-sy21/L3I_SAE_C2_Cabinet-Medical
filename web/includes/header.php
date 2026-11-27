@@ -32,6 +32,7 @@
         <?php if (!empty($_SESSION['user'])): ?>
           <?php if ($_SESSION['user']['role'] === 'patient'): ?>
             <a href="appointments.php">Mes rendez-vous</a>
+            <a href="planning.php">Agenda des médecins</a>
             <a href="prescriptions.php">Mes ordonnances</a>
             <a href="payments.php">Mes paiements</a>
           <?php endif; ?>
