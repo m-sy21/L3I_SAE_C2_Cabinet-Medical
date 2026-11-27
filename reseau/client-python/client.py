@@ -21,7 +21,7 @@ class ClientCMP:
     def __init__(self, hote, port):
         self.sock = socket.create_connection((hote, port), timeout=10)
         self.flux = self.sock.makefile("r", encoding="utf-8", newline="\n")
-        accueil = self.flux.readline().strip()            # 100|CMP/1.0|PRET
+        accueil = self.flux.readline().strip() # 100|CMP/1.0|PRET
         if not accueil.startswith("100"):
             raise ConnectionError("Réponse inattendue du serveur : " + accueil)
 
@@ -88,7 +88,7 @@ def lire_qr(saisie):
     return saisie
 
 
-# ---------------------------------------------------------------- actions du menu
+#actions du menu
 
 def scanner(client):
     jeton = lire_qr(input("QR code (texte ou chemin d'image) : ").strip())
