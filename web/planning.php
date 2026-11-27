@@ -56,6 +56,26 @@
         if ($r['statut'] !== 'annule') $nbRdv++;
     }
 
+    // Accueil : patients déjà arrivés sur la semaine affichée
+    $arrives = [];
+    if (in_array($role, ['administrateur', 'receptionniste'], true)) {
+        $sqlArrives = "SELECT r.date_heure, pat.nom AS nom_patient, pat.prenom AS prenom_patient,
+                              med.nom AS nom_medecin, s.numero AS salle
+                       FROM RENDEZ_VOUS r
+                       JOIN PERSONNE pat ON pat.id_personne = r.id_patient
+                       JOIN PERSONNE med ON med.id_personne = r.id_praticien
+                       LEFT JOIN SALLE s ON s.id_salle = r.id_salle
+                       WHERE r.statut = 'arrive'
+                         AND r.date_heure >= :debut AND r.date_heure < :fin";
+        if ($medecin !== '') {
+            $sqlArrives .= " AND r.id_praticien = :medecin";
+        }
+        $sqlArrives .= " ORDER BY r.date_heure";
+        $stmtArrives = $pdo->prepare($sqlArrives);
+        $stmtArrives->execute($params);
+        $arrives = $stmtArrives->fetchAll();
+    }
+
     // Créneaux affichés : de 8h à 18h, par demi-heure
     // Horaires d'ouverture du cabinet : 9h-12h et 14h-17h
     $creneaux = [];
@@ -96,6 +116,29 @@
   <?php endif; ?>
   <button class="button" type="submit">Afficher</button>
 </form>
+
+<?php if (in_array($role, ['administrateur', 'receptionniste'], true)): ?>
+<section class="card">
+  <h2>Patients arrivés cette semaine</h2>
+  <?php if (!$arrives): ?>
+    <p class="muted">Aucun patient arrivé sur cette semaine.</p>
+  <?php else: ?>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Heure</th><th>Patient</th><th>Médecin</th><th>Salle</th></tr></thead>
+    <tbody>
+    <?php foreach ($arrives as $a): ?>
+      <tr>
+        <td><?= e(date('d/m/Y H:i', strtotime($a['date_heure']))) ?></td>
+        <td><?= e($a['prenom_patient'] . ' ' . $a['nom_patient']) ?></td>
+        <td>Dr <?= e($a['nom_medecin']) ?></td>
+        <td><?= e($a['salle'] ?? 'Non renseignée') ?></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table></div>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
 
 <div class="cal-nav">
   <a class="button secondary" href="?jour=<?= e($avant . $suite) ?>">← Semaine précédente</a>
