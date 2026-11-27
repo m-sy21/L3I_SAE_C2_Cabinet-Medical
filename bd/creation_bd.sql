@@ -191,7 +191,7 @@ INSERT INTO PERSONNE VALUES ('PER007', 'Rousseau',  'Claire',   '1982-04-12', '0
 INSERT INTO PERSONNE VALUES ('PER008', 'Faure',     'Antoine',  '1975-08-25', '0678798081', NULL,                      NULL,                                                           NULL);
 INSERT INTO PERSONNE VALUES ('PER009', 'Girard',    'Nathalie', '1988-12-03', '0689900112', 'nathalie.girard@mail.fr', '$2y$10$Fb2nlV.3/aTpB9QDLv5b4u2uMcXe5RsywtWb1Jev6poxSYSXT9PMa', 'receptionniste');
 INSERT INTO PERSONNE VALUES ('PER010', 'Lemoine',   'Pierre',   '1992-02-28', '0690011223', 'pierre.lemoine@mail.fr',  '$2y$10$BZ3ALOSNk2d.Yq.iZeijjeFI3E8p7vcmCM5wVXLJPMaule.PrMXV.', 'administrateur');
-INSERT INTO PERSONNE VALUES ('PER011', 'Fabiola Meriem', 'Ines', '2006-07-07', '0982736252', 'admin@cabinet.fr', '$2y$10$vfOngAlztfpT7yyKGYegQOHhsxvPXO5GrAb0Ut4JmnWXrfhINjSUS', 'administrateur');
+INSERT INTO PERSONNE VALUES ('PER011', 'Fabiola Meriem', 'Ines', '2006-07-07', '0982736252', 'admin@cabinet.fr', '$2y$10$J37fhiViX259CVyxQKt.1ulOkZNYjozilB09JYTKHUp4u/BU0OBBm', 'administrateur');
 
 -- 2. SPECIALITE (4 spécialités)
 
