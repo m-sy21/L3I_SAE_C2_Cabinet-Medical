@@ -2,8 +2,14 @@
 SAÉ Cabinet médical - Client spécifique (Python) : poste d'accueil
 Dialogue avec le serveur applicatif Java grâce au protocole CMP (TCP, port 5050).
 
-Lancement : python client.py [--hote 127.0.0.1] [--port 5050] [--id PER009]
-  --id : identifiant de la réceptionniste (id_personne), envoyé avec IDENT.
+Lancement : python client.py [--hote 127.0.0.1] [--port 5050] [--id PER009] [--delai 10] [--trace]
+  --hote  : adresse IP ou nom DNS du serveur (127.0.0.1 par défaut)
+  --port  : port du serveur (5050 par défaut)
+  --id    : identifiant de la réceptionniste (id_personne), envoyé avec IDENT
+  --delai : temps maximal d'attente d'une réponse du serveur, en secondes (10 par défaut)
+  --trace : affiche aussi à l'écran les traces (messages envoyés et reçus)
+
+Les traces sont toujours enregistrées dans le fichier client_cmp.log (débogage).
 
 Scan du QR code : on saisit le texte du QR code (ce que renvoie un lecteur de QR code).
 Si OpenCV est installé (pip install opencv-python), on peut aussi donner le chemin
@@ -16,26 +22,73 @@ import socket
 import sys
 from datetime import datetime
 
+FICHIER_TRACES = "client_cmp.log"
+AFFICHER_TRACES = False
+
+
+def trace(message):
+    """Enregistre une trace horodatée dans client_cmp.log (et à l'écran avec --trace)."""
+    ligne = f"[{datetime.now():%H:%M:%S}] {message}"
+    if AFFICHER_TRACES:
+        print("  (trace) " + ligne)
+    try:
+        with open(FICHIER_TRACES, "a", encoding="utf-8") as f:
+            f.write(ligne + "\n")
+    except OSError:
+        pass
+
 
 class ClientCMP:
     """Gère la connexion TCP et l'échange des messages CMP avec le serveur."""
 
-    def __init__(self, hote, port):
-        self.sock = socket.create_connection((hote, port), timeout=10)
+    def __init__(self, hote, port, delai=10):
+        self.delai = delai
+        trace(f"connexion à {hote}:{port}")
+        # Chaque erreur réseau courante est traduite en un message clair
+        try:
+            self.sock = socket.create_connection((hote, port), timeout=delai)
+        except socket.gaierror:
+            raise ConnectionError(f"le nom « {hote} » est introuvable (DNS non résolu).")
+        except ConnectionRefusedError:
+            raise ConnectionError(f"aucun serveur n'écoute sur le port {port} de {hote} (port non ouvert).")
+        except socket.timeout:
+            raise ConnectionError(f"l'adresse {hote} ne répond pas (IP injoignable ou machine éteinte).")
+        except OSError as e:
+            raise ConnectionError(f"{hote}:{port} est injoignable ({e.strerror or e}).")
         self.flux = self.sock.makefile("r", encoding="utf-8", newline="\n")
-        accueil = self.flux.readline().strip() # 100|CMP/1.0|PRET
+        trace("connexion TCP établie")
+        accueil = self.recevoir()  # 100|CMP/1.0|PRET
+        if accueil.startswith("503"):
+            raise ConnectionError("le serveur est occupé (trop de postes connectés), réessayez plus tard.")
+        if accueil.startswith("500"):
+            raise ConnectionError("le serveur ne peut pas accéder à la base de données.")
         if not accueil.startswith("100"):
-            raise ConnectionError("Réponse inattendue du serveur : " + accueil)
+            raise ConnectionError("réponse inattendue du serveur : " + accueil)
+
+    def recevoir(self):
+        """Lit une réponse du serveur en détectant un serveur trop lent ou une coupure."""
+        try:
+            reponse = self.flux.readline()
+        except socket.timeout:
+            trace(f"aucune réponse du serveur depuis {self.delai} s")
+            raise ConnectionError(f"le serveur ne répond pas (plus de {self.delai} s d'attente).")
+        if not reponse:
+            trace("le serveur a fermé la connexion")
+            raise ConnectionError("le serveur a fermé la connexion (serveur arrêté ou coupure réseau).")
+        reponse = reponse.strip()
+        trace("<- " + reponse)
+        return reponse
 
     def envoyer(self, *champs):
         """Envoie COMMANDE|p1|p2... et renvoie (code, statut, [données])."""
         requete = "|".join(champs)
+        trace("-> " + requete)
         self.sock.sendall((requete + "\n").encode("utf-8"))
-        reponse = self.flux.readline().strip()
-        if not reponse:
-            raise ConnectionError("Le serveur a fermé la connexion.")
-        parties = reponse.split("|")
-        return int(parties[0]), parties[1], parties[2:]
+        parties = self.recevoir().split("|")
+        code = int(parties[0]) if parties[0].isdigit() else 0
+        if code == 408:
+            raise ConnectionError("le serveur a fermé la session après une trop longue inactivité.")
+        return code, parties[1] if len(parties) > 1 else "", parties[2:]
 
     def fermer(self):
         """Fermeture propre : QUIT puis fermeture de la socket."""
@@ -48,6 +101,7 @@ class ClientCMP:
         finally:
             self.flux.close()
             self.sock.close()
+            trace("connexion fermée")
 
 
 MESSAGES = {
@@ -69,6 +123,8 @@ MESSAGES = {
     "NON_IDENTIFIE": "Le poste n'est pas identifié.",
     "RECEPTIONNISTE_INCONNUE": "Réceptionniste inconnue.",
     "BD_INDISPONIBLE": "La base de données est indisponible.",
+    "COMMANDE_INCONNUE": "Commande inconnue du serveur.",
+    "REQUETE_TROP_LONGUE": "Requête trop longue.",
 }
 
 
@@ -102,7 +158,8 @@ class Annule(Exception):
 
 
 def v_id(prefixe, exemple):
-    return lambda v: None if re.fullmatch(prefixe + r"\d{3}", v) else f"identifiant attendu de la forme {exemple}."
+    # chiffres ou lettres majuscules : PER006 (jeu de données) ou PER4F2A9C1 (compte créé sur le site)
+    return lambda v: None if re.fullmatch(prefixe + r"[A-Z0-9]{3,9}", v) else f"identifiant attendu de la forme {exemple}."
 
 
 def v_date(v):
@@ -247,17 +304,31 @@ MENU = [
 ]
 
 
+def entier_entre(mini, maxi, nom):
+    """Vérifie un paramètre de la ligne de commande (entier entre mini et maxi)."""
+    def verifier(texte):
+        if not texte.isdigit() or not mini <= int(texte) <= maxi:
+            raise argparse.ArgumentTypeError(f"{nom} invalide « {texte} » (entier entre {mini} et {maxi} attendu)")
+        return int(texte)
+    return verifier
+
+
 def main():
+    global AFFICHER_TRACES
     parser = argparse.ArgumentParser(description="Poste d'accueil du cabinet médical")
-    parser.add_argument("--hote", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=5050)
+    parser.add_argument("--hote", default="127.0.0.1", help="adresse IP ou nom DNS du serveur")
+    parser.add_argument("--port", type=entier_entre(1, 65535, "port"), default=5050, help="port du serveur (5050 par défaut)")
     parser.add_argument("--id", default=None, help="id_personne de la réceptionniste (ex. PER009)")
+    parser.add_argument("--delai", type=entier_entre(1, 3600, "délai"), default=10, help="attente maximale d'une réponse, en secondes")
+    parser.add_argument("--trace", action="store_true", help="affiche les messages échangés avec le serveur")
     args = parser.parse_args()
+    AFFICHER_TRACES = args.trace
 
     try:
-        client = ClientCMP(args.hote, args.port)
+        client = ClientCMP(args.hote, args.port, args.delai)
     except OSError as e:
-        sys.exit(f"Impossible de joindre le serveur {args.hote}:{args.port} ({e}).")
+        trace(f"échec de connexion : {e}")
+        sys.exit(f"Impossible de joindre le serveur : {e}")
 
     try:
         # 1. Identification du poste (identifier ≠ authentifier : pas de mot de passe)
@@ -292,6 +363,7 @@ def main():
             else:
                 print("  Choix invalide.")
     except (OSError, ConnectionError) as e:
+        trace(f"connexion perdue : {e}")
         print(f"Connexion perdue avec le serveur : {e}")
     except KeyboardInterrupt:
         print()
