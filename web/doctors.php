@@ -3,7 +3,7 @@
     require_once 'includes/functions.php';
     $q = trim($_GET['q'] ?? '');
 
-    // ---------- Recherche « intelligente » ----------
+    // Recherche « intelligente »
     // 1) on enlève les accents et les majuscules : "Médecine" -> "medecine"
     function sans_accents(string $texte): string {
         $texte = strtr($texte, [
