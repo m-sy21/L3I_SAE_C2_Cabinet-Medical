@@ -42,6 +42,7 @@
           <?php endif; ?>
           <?php if ($_SESSION['user']['role'] === 'administrateur'): ?>
             <a href="admin_staff.php">Personnels</a>
+            <a href="admin_stats.php">Statistiques</a>
           <?php endif; ?>
           <?php if (in_array($_SESSION['user']['role'], ['administrateur', 'receptionniste'], true)): ?>
             <a href="planning.php">Planning du cabinet</a>
