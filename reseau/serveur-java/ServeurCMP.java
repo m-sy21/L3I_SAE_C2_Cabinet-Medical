@@ -27,14 +27,27 @@ import java.util.concurrent.Semaphore;
 
 public class ServeurCMP {
 
-    static final int PORT = Integer.parseInt(System.getProperty("cmp.port", "5050"));
+    static final int PORT = parametre("cmp.port", 5050, 1, 65535);
     static final String BD_URL = System.getProperty("bd.url", "jdbc:postgresql://localhost:5432/cabinet");
     static final String BD_USER = System.getProperty("bd.user", "postgres");
     static final String BD_PASSWORD = System.getProperty("bd.password", "postgres");
-    static final int MAX_CLIENTS = Integer.parseInt(System.getProperty("cmp.max", "50"));
-    static final int DELAI_INACTIVITE = Integer.parseInt(System.getProperty("cmp.delai", "300")) * 1000;
+    static final int MAX_CLIENTS = parametre("cmp.max", 50, 1, 1000);
+    static final int DELAI_INACTIVITE = parametre("cmp.delai", 300, 1, 86400) * 1000;
     static final int TAILLE_MAX_LIGNE = 1024;          // taille maximale d'une requête (caractères)
     static final Semaphore PLACES = new Semaphore(MAX_CLIENTS);
+
+    /** Lit un paramètre entier -Dnom=valeur ; arrête le serveur avec un message clair s'il est invalide. */
+    static int parametre(String nom, int defaut, int min, int max) {
+        String valeur = System.getProperty(nom);
+        if (valeur == null) return defaut;
+        try {
+            int n = Integer.parseInt(valeur.trim());
+            if (n >= min && n <= max) return n;
+        } catch (NumberFormatException ignored) { }
+        System.err.println("Erreur : paramètre -D" + nom + "=" + valeur + " invalide (entier attendu entre " + min + " et " + max + ").");
+        System.exit(1);
+        return defaut;
+    }
 
     /** Date du jour (peut être simulée avec -Dcmp.date pour utiliser le jeu de données). */
     static LocalDate aujourdhui() {
@@ -43,11 +56,21 @@ public class ServeurCMP {
     }
 
     public static void main(String[] args) throws IOException {
+        if (System.getProperty("cmp.date") != null) {
+            try {
+                aujourdhui();
+            } catch (java.time.format.DateTimeParseException e) {
+                System.err.println("Erreur : -Dcmp.date=" + System.getProperty("cmp.date") + " invalide (format attendu AAAA-MM-JJ).");
+                System.exit(1);
+            }
+        }
         try (ServerSocket serveur = new ServerSocket(PORT)) {
             System.out.println("Serveur CMP en écoute sur le port " + PORT + " (base : " + BD_URL + ")");
             while (true) {
                 Socket client = serveur.accept();                 // attend un poste d'accueil
                 if (!PLACES.tryAcquire()) {                       // trop de postes connectés : on refuse proprement
+                    GestionClient.log(client.getInetAddress().getHostAddress() + ":" + client.getPort(),
+                                      "refusé : nombre maximal de postes atteint (" + MAX_CLIENTS + ")");
                     try (client; PrintWriter out = new PrintWriter(new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8), true)) {
                         out.println("503|ERREUR|SERVEUR_OCCUPE");
                     } catch (IOException ignored) { }
@@ -116,6 +139,7 @@ class GestionClient implements Runnable {
                 }
                 out.println(reponse);
                 log(poste, "-> " + reponse);
+                if (reponse.startsWith("400")) log(poste, "requête rejetée : non conforme au protocole CMP");
                 if (reponse.startsWith("221")) break;           // QUIT : fermeture propre
             }
         } catch (IOException e) {
@@ -146,6 +170,10 @@ class GestionClient implements Runnable {
     String traiter(String ligne) {
         String[] c = ligne.split("\\|", -1);
         String cmd = c[0].toUpperCase();
+        // Vérification des données reçues AVANT toute requête SQL
+        for (int i = 1; i < c.length; i++) {
+            if (!CHAMP_VALIDE.matcher(c[i]).matches()) return erreurParams();
+        }
         try {
             if (cmd.equals("QUIT")) return "221|OK|AU_REVOIR";
             if (cmd.equals("IDENT")) return nbParams(c, 1) ? ident(c[1]) : erreurParams();
@@ -382,6 +410,9 @@ class GestionClient implements Runnable {
         for (int i = 0; i < n; i++) sb.append(alphabet.charAt(r.nextInt(alphabet.length())));
         return sb.toString();
     }
+
+    /** Un paramètre ne contient que des lettres, chiffres, espaces et - _ ' : . (64 caractères maximum). */
+    static final java.util.regex.Pattern CHAMP_VALIDE = java.util.regex.Pattern.compile("[\\p{L}0-9 _'.:-]{1,64}");
 
     static boolean nbParams(String[] c, int n) { return c.length == n + 1 && Arrays.stream(c).noneMatch(String::isBlank); }
     static String erreurParams() { return "400|ERREUR|PARAMETRES_INVALIDES"; }
