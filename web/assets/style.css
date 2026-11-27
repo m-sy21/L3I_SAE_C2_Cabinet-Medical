@@ -127,6 +127,8 @@ body {
 }
 .footer a { color: #fff; font-weight: 700; text-decoration: underline; }
 .footer a:hover { color: #b9cfe0; }
+.footer-ligne { display: inline-flex; align-items: center; gap: 8px; }
+.icone-sep { width: 6px; height: 6px; vertical-align: middle; }
 
 /* 4. Titres et textes */
 .container > h1 { color: #173b59; margin-bottom: 22px; }
