@@ -43,3 +43,24 @@
             unset($_SESSION['flash']);
         }
     }
+
+    // Vérifie que l'utilisateur connecté a un des rôles autorisés
+    function require_role(string ...$roles): void {
+        require_login();
+        if (!in_array($_SESSION['user']['role'], $roles, true)) {
+            http_response_code(403);
+            exit('Accès réservé.');
+        }
+    }
+
+    // Renvoie le nom du navigateur utilisé (Edge est testé avant Chrome
+    // car son identifiant contient aussi le mot "Chrome")
+    function nom_navigateur(): string {
+        $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        if (str_contains($ua, 'Edg'))     return 'Microsoft Edge';
+        if (str_contains($ua, 'OPR'))     return 'Opera';
+        if (str_contains($ua, 'Firefox')) return 'Mozilla Firefox';
+        if (str_contains($ua, 'Chrome'))  return 'Google Chrome';
+        if (str_contains($ua, 'Safari'))  return 'Safari';
+        return 'Navigateur inconnu';
+    }
