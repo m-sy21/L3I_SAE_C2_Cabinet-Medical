@@ -13,6 +13,16 @@
     $stmt->execute(['praticien' => $_SESSION['user']['id_personne']]);
     $rows = $stmt->fetchAll();
 
+    $stmt = $pdo->prepare("SELECT c.date_consultation, c.motif, p.nom, p.prenom
+                           FROM CONSULTATION c
+                           JOIN RENDEZ_VOUS r ON r.id_rdv = c.id_rdv
+                           JOIN PERSONNE p ON p.id_personne = r.id_patient
+                           WHERE r.id_praticien = :praticien
+                           ORDER BY c.date_consultation DESC");
+    $stmt->execute(['praticien' => $_SESSION['user']['id_personne']]);
+    $consultations = $stmt->fetchAll();
+
+    $libelles = ['confirme' => 'Confirmé', 'arrive' => 'Arrivé', 'honore' => 'Honoré', 'annule' => 'Annulé'];
     $pageTitle = 'Mes rendez-vous';
     require 'includes/header.php';
 ?>
@@ -26,9 +36,25 @@
     <td><?= e(date('d/m/Y H:i', strtotime($r['date_heure']))) ?></td>
     <td><?= e($r['prenom'] . ' ' . $r['nom']) ?></td>
     <td><?= e($r['numero_salle'] ?? 'Non renseignée') ?></td>
-    <td><?= e($r['statut']) ?></td>
+    <td><span class="badge badge-<?= e($r['statut']) ?>"><?= e($libelles[$r['statut']] ?? $r['statut']) ?></span></td>
     <td><a class="text-link" href="ordonnance.php?id_rdv=<?= urlencode($r['id_rdv']) ?>">Ordonnance →</a></td>
   </tr>
   <?php endforeach; ?>
   </tbody></table></div>
+
+  <h2>Mes consultations</h2>
+  <?php if (!$consultations): ?><div class="card"><p>Vous n'avez pas encore de consultation.</p></div><?php endif; ?>
+  <?php if ($consultations): ?>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Patient</th><th>Motif</th></tr></thead>
+  <tbody>
+  <?php foreach ($consultations as $c): ?>
+  <tr>
+    <td><?= e(date('d/m/Y H:i', strtotime($c['date_consultation']))) ?></td>
+    <td><?= e($c['prenom'] . ' ' . $c['nom']) ?></td>
+    <td><?= e($c['motif'] ?? 'Non renseigné') ?></td>
+  </tr>
+  <?php endforeach; ?>
+  </tbody></table></div>
+  <?php endif; ?>
   <?php require 'includes/footer.php'; ?>
