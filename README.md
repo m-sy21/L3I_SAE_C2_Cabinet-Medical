@@ -6,19 +6,15 @@ Gestion des rendez-vous, des consultations et de l'accueil des patients par QR c
 
 ## Informations
 
-| | |
-|---|---|
-| **Projet** | SAÉ BD & Réseau |
-| **Formation** | L3 Informatique, groupe C2 |
-| **Établissement** | CY Cergy Paris Université |
-| **Année universitaire** | 2026-2027 |
-| **Encadrant** | Marc LEMAIRE |
+- **Projet** : SAÉ BD & Réseau
+- **Formation** : L3 Informatique, groupe C2
+- **Établissement** : CY Cergy Paris Université
+- **Année universitaire** : 2026-2027
 
 ## Équipe
 
-- Ines LAIFAOUI
-- Tianantenaina RAHARIMANANA
-- Meriem SIMYA
+- **Membres du groupe** : Ines LAIFAOUI, Tianantenaina RAHARIMANANA, Meriem SIMYA
+- **Encadrant** : Marc LEMAIRE
 
 ## Sommaire
 
