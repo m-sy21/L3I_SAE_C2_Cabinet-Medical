@@ -198,8 +198,8 @@ Pages du site (dossier `web/`), selon le rôle de la personne connectée :
 | `register.php` | visiteur | création d'un compte patient (l'adresse e-mail sert de login) | INSERT PERSONNE, PATIENT |
 | `login.php` / `logout.php` | tout le monde | connexion (mot de passe vérifié avec bcrypt) et déconnexion | SELECT |
 | `book.php` | patient | prise de rendez-vous : médecin libre vérifié, salle libre attribuée automatiquement, QR code généré | INSERT RENDEZ_VOUS |
-| `appointments.php` | patient | mes rendez-vous avec leur statut, leur salle et leur QR code à présenter à l'accueil | SELECT |
-| `modifier_rdv.php` | patient | déplacement d'un rendez-vous confirmé (même QR code, nouvelle salle si besoin) | UPDATE RENDEZ_VOUS |
+| `appointments.php` | patient | mes rendez-vous avec leur statut, leur salle et leur QR code à présenter à l'accueil, et l'historique de mes consultations | SELECT |
+| `modifier_rdv.php` | patient | déplacement d'un rendez-vous confirmé, à l'aide de l'agenda du médecin (même QR code, nouvelle salle si besoin) | SELECT, UPDATE RENDEZ_VOUS |
 | `cancel.php` | patient | annulation d'un rendez-vous | UPDATE RENDEZ_VOUS |
 | `prescriptions.php` | patient | mes ordonnances et les médicaments prescrits | SELECT |
 | `payments.php` | patient | mes factures, moyen de paiement et total payé | SELECT |
@@ -207,6 +207,8 @@ Pages du site (dossier `web/`), selon le rôle de la personne connectée :
 | `ordonnance.php` | praticien | rédaction de l'ordonnance : quantité de chaque médicament | INSERT CONSULTATION, ORDONNANCE, PRESCRIRE |
 | `planning.php` | praticien, réceptionniste, administrateur | calendrier de la semaine (9h-12h, 14h-17h) ; le praticien voit le sien, la réceptionniste et l'administrateur choisissent un médecin ou tout le cabinet | SELECT |
 | `admin_staff.php` | administrateur | enregistrement d'un membre du personnel (praticien, réceptionniste ou administrateur) | INSERT PERSONNE, PRATICIEN ou RECEPTIONNISTE |
+| `salles.php` | administrateur | salles libres pour un créneau choisi (question 4 du rapport) | SELECT |
+| `admin_stats.php` | administrateur | statistiques du cabinet : rendez-vous et annulations par médecin, actes les plus réalisés et leur total (questions 9 et 10 du rapport) | SELECT |
 | `profil.php` | toute personne connectée | mes informations, modification du téléphone et du mot de passe, raccourcis vers mes pages | SELECT, UPDATE PERSONNE |
 
 Fichiers communs : `includes/header.php` (menu selon le rôle, thème clair ou sombre), `includes/footer.php`, `includes/functions.php` (sessions, contrôle des rôles, messages), `assets/style.css` et `assets/favicon.png`.
