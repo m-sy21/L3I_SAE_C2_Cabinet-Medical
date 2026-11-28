@@ -2,3 +2,5 @@
 .idea/
 web/config.php
 *.class
+
+client_cmp.log
