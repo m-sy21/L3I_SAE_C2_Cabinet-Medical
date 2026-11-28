@@ -6,11 +6,9 @@
     $id   = $_SESSION['user']['id_personne'];
     $role = $_SESSION['user']['role'];
 
-    // Traitement des formulaires
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $action = $_POST['action'] ?? '';
 
-        // 1) Modifier le téléphone
         if ($action === 'telephone') {
             $tel = str_replace([' ', '.', '-'], '', $_POST['telephone'] ?? '');
             if (!preg_match('/^(\+33|0)[1-9][0-9]{8}$/', $tel)) {
@@ -22,7 +20,6 @@
             }
         }
 
-        // 2) Changer le mot de passe
         if ($action === 'motdepasse') {
             $ancien  = $_POST['ancien'] ?? '';
             $nouveau = $_POST['nouveau'] ?? '';
@@ -50,7 +47,6 @@
         exit;
     }
 
-    // Informations de la personne
     $stmt = $pdo->prepare("SELECT p.nom, p.prenom, p.date_naissance, p.telephone, p.login, p.role,
                                   pa.numero_secu, pr.n_rpps, s.libelle AS specialite, re.poste_accueil
                            FROM PERSONNE p
@@ -65,7 +61,6 @@
     $roles = ['patient' => 'Patient', 'praticien' => 'Praticien',
               'receptionniste' => 'Réceptionniste', 'administrateur' => 'Administrateur'];
 
-    // Raccourcis (avec quelques chiffres)
     $raccourcis = [];
 
     if ($role === 'patient') {
@@ -131,7 +126,7 @@
     <a class="card raccourci" href="<?= e($lien) ?>">
       <span class="eyebrow"><?= e($titre) ?></span>
       <?php if ($chiffre !== ''): ?><strong><?= e((string) $chiffre) ?></strong><?php endif; ?>
-      <span class="muted"><?= e($texte) ?> →</span>
+      <span class="muted"><?= e($texte) ?> <?= icone_fleche('droite') ?></span>
     </a>
   <?php endforeach; ?>
 </div>

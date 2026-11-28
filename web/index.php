@@ -5,9 +5,10 @@
   require 'includes/header.php';
 ?>
     <section class="hero">
+      <svg class="hero-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg>
       <p class="eyebrow">VOTRE ESPACE PATIENT</p>
-      <h1>Bienvenue au Cabinet Médical</h1>
-      <p>Consultez les médecins, prenez rendez-vous et retrouvez vos rendez-vous au même endroit.</p>
+      <h1>Bienvenue au cabinet médical</h1>
+      <p>Choisissez un médecin et prenez rendez-vous.</p>
       <div class="actions">
         <a class="button" href="doctors.php">Voir les médecins</a>
         <?php if (empty($_SESSION['user'])): ?>

@@ -64,3 +64,10 @@
         if (str_contains($ua, 'Safari'))  return 'Safari';
         return 'Navigateur inconnu';
     }
+
+    function icone_fleche(string $sens): string {
+        $chemin = $sens === 'gauche'
+            ? 'M19 12H6M11 6l-6 6 6 6'
+            : 'M5 12h13M13 6l6 6-6 6';
+        return '<svg class="icone icone-trait" viewBox="0 0 24 24" aria-hidden="true"><path d="' . $chemin . '"/></svg>';
+    }

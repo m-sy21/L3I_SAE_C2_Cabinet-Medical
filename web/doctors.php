@@ -3,8 +3,7 @@
     require_once 'includes/functions.php';
     $q = trim($_GET['q'] ?? '');
 
-    // Recherche « intelligente »
-    // 1) on enlève les accents et les majuscules : "Médecine" -> "medecine"
+    // Recherche simple : on retire les accents et on garde la racine des mots
     function sans_accents(string $texte): string {
         $texte = strtr($texte, [
             'à'=>'a','â'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','î'=>'i','ï'=>'i',
@@ -15,9 +14,6 @@
         return strtolower($texte);
     }
 
-    // 2) on garde la racine du mot, pour trouver les mots de la même famille :
-    //    dermatologue / dermatologie -> "dermatolog", generaliste / generale -> "general",
-    //    cardiologue -> "cardiolog", pediatre -> "pediatr"
     function racine(string $mot): string {
         $fins = ['logiste' => 'log', 'logue' => 'log', 'logie' => 'log',
                  'iatrie' => 'iatr', 'iatre' => 'iatr',
@@ -30,11 +26,9 @@
         return $mot;
     }
 
-    // 3) quelques mots courants qui ne sont pas de la même famille
     $synonymes = ['coeur' => 'cardio', 'peau' => 'dermato', 'enfant' => 'pediatr',
                   'bebe' => 'pediatr', 'traitant' => 'general', 'famille' => 'general'];
 
-    // 4) mots ignorés (ils ne disent rien sur le médecin recherché)
     $ignores = ['medecin', 'docteur', 'dr', 'doc', 'special', 'de', 'du', 'des',
                 'la', 'le', 'les', 'en', 'un', 'une', 'pour'];
 
@@ -46,8 +40,7 @@
         }
     }
 
-    // 5) chaque mot doit se retrouver dans le nom, le prénom ou la spécialité
-    //    (translate() enlève aussi les accents côté base de données)
+    // Chaque mot doit apparaître dans le nom, le prénom ou la spécialité
     $sansAccentSql = fn(string $col) =>
         "translate(lower($col), 'àâäéèêëîïôöùûüç', 'aaaeeeeiioouuuc')";
 
@@ -89,7 +82,7 @@
         <h2>Dr <?= e($doctor['prenom'] . ' ' . $doctor['nom']) ?></h2>
         <p><?= e($doctor['specialite'] ?? 'Spécialité non renseignée') ?></p>
         <?php if (!empty($_SESSION['user']) && $_SESSION['user']['role'] === 'patient'): ?>
-          <a class="text-link" href="book.php?doctor=<?= urlencode($doctor['id_praticien']) ?>">Prendre rendez-vous →</a>
+          <a class="text-link" href="book.php?doctor=<?= urlencode($doctor['id_praticien']) ?>">Prendre rendez-vous <?= icone_fleche('droite') ?></a>
         <?php endif; ?>
       </article>
     <?php endforeach; ?>

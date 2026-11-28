@@ -14,7 +14,6 @@
     $stmt->execute(['patient' => $idPatient]);
     $resume = $stmt->fetch();
 
-    // Détails de chaque facture
     $stmt = $pdo->prepare("SELECT f.id_facture, f.date_facture, f.montant, f.moyen_paiement,
                                   p.nom, p.prenom
                           FROM FACTURE f
