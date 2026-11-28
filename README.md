@@ -1,20 +1,20 @@
-# Healoo – Cabinet médical
+# Healoo, cabinet médical
 
 Gestion des rendez-vous, des consultations et de l'accueil des patients par QR code.
 
-🌐 **Site en ligne : [https://healoo.alwaysdata.net](https://healoo.alwaysdata.net/index.php)**
+Site en ligne : [https://healoo.alwaysdata.net](https://healoo.alwaysdata.net/index.php)
 
 ## Informations
 
-- **Projet** : SAÉ BD & Réseau
-- **Formation** : L3 Informatique, groupe C2
-- **Établissement** : CY Cergy Paris Université
-- **Année universitaire** : 2026-2027
+- Projet : SAÉ BD & Réseau
+- Formation : L3 Informatique, groupe C2
+- Établissement : CY Cergy Paris Université
+- Année universitaire : 2026-2027
 
 ## Équipe
 
-- **Membres du groupe** : Ines LAIFAOUI, Tianantenaina RAHARIMANANA, Meriem SIMYA
-- **Encadrant** : Marc LEMAIRE
+- Membres du groupe : Ines LAIFAOUI, Tianantenaina RAHARIMANANA, Meriem SIMYA
+- Encadrant : Marc LEMAIRE
 
 ## Sommaire
 
@@ -26,8 +26,9 @@ Gestion des rendez-vous, des consultations et de l'accueil des patients par QR c
 6. [Client du poste d'accueil (Python)](#client-du-poste-daccueil-python)
 7. [Protocole CMP](#protocole-cmp)
 8. [Site web (PHP)](#site-web-php)
-9. [Comptes de démonstration](#comptes-de-démonstration)
-10. [Tests rapides avec Netcat](#tests-rapides-avec-netcat)
+9. [Utiliser la base hébergée](#utiliser-la-base-hébergée)
+10. [Comptes de démonstration](#comptes-de-démonstration)
+11. [Tests rapides avec Netcat](#tests-rapides-avec-netcat)
 
 ## Présentation
 
@@ -41,9 +42,9 @@ Le projet comporte trois parties qui partagent la même base de données Postgre
 
 ![Architecture du projet](docs/architecture.png)
 
-- **Partie réseau** : le poste d'accueil (client Python) dialogue avec le serveur applicatif Java grâce à notre protocole **CMP**, sur **TCP, port 5050**. Le serveur Java interroge la base avec **JDBC**.
-- **Partie web** : le navigateur dialogue en **HTTPS** avec le site PHP, qui interroge la base avec **PDO**.
-- Le serveur Java et le site PHP sont **deux clients de la même base PostgreSQL** (port 5432).
+La partie réseau utilise le client Python, le serveur applicatif Java et le protocole CMP sur TCP, port 5050. Le serveur interroge la base avec JDBC.
+
+La partie web utilise HTTPS et le site PHP interroge la base avec PDO. Le serveur Java et le site PHP sont deux clients de la même base PostgreSQL, sur le port 5432.
 
 ## Organisation du dépôt
 
@@ -107,7 +108,7 @@ psql -U postgres -d cabinet -f bd\creation_bd.sql
 ```powershell
 cd reseau\serveur-java
 javac -encoding UTF-8 -cp "postgresql-42.7.4.jar" ServeurCMP.java
-java "-Dbd.password=MOT_DE_PASSE" "-Dcmp.date=2026-10-22" -cp ".;postgresql-42.7.4.jar" ServeurCMP
+java "-Dbd.url=jdbc:postgresql://localhost:5432/cabinet" "-Dbd.user=postgres" "-Dbd.password=MOT_DE_PASSE" "-Dcmp.date=2026-10-22" -cp ".;postgresql-42.7.4.jar" ServeurCMP
 ```
 
 Sous Linux ou macOS, remplacer `".;postgresql-42.7.4.jar"` par `".:postgresql-42.7.4.jar"`.
@@ -122,6 +123,8 @@ Options (facultatives) :
 | `-Dbd.url` | adresse de la base | `jdbc:postgresql://localhost:5432/cabinet` |
 | `-Dbd.user` / `-Dbd.password` | identifiants PostgreSQL | `postgres` / `postgres` |
 | `-Dcmp.date` | simule la date du jour (AAAA-MM-JJ) pour utiliser le jeu de données | date du jour |
+
+Par défaut, le serveur utilise la base locale. Pour le brancher sur la base du site en ligne, voir [Utiliser la base hébergée](#utiliser-la-base-hébergée).
 
 Le serveur affiche une trace horodatée de chaque connexion, requête reçue (`<-`), réponse envoyée (`->`) et requête rejetée.
 
@@ -187,33 +190,57 @@ php -S localhost:8080
 
 puis ouvrir http://localhost:8080 dans le navigateur.
 
-**Site hébergé : [https://healoo.alwaysdata.net](https://healoo.alwaysdata.net/index.php)**
-
 Pages du site (dossier `web/`), selon le rôle de la personne connectée :
 
 | Page | Accès | Rôle de la page | Base de données |
 |---|---|---|---|
-| `index.php` | tout le monde | accueil du cabinet | – |
-| `doctors.php` | tout le monde | liste des médecins, recherche par nom ou spécialité (accents ignorés, mots de la même famille : « dermatologue », « généraliste »…) | SELECT |
-| `register.php` | visiteur | création d'un compte patient (l'adresse e-mail sert de login) | INSERT PERSONNE, PATIENT |
-| `login.php` / `logout.php` | tout le monde | connexion (mot de passe vérifié avec bcrypt) et déconnexion | SELECT |
-| `book.php` | patient | prise de rendez-vous : médecin libre vérifié, salle libre attribuée automatiquement, QR code généré | INSERT RENDEZ_VOUS |
-| `appointments.php` | patient | mes rendez-vous avec leur statut, leur salle et leur QR code à présenter à l'accueil, et l'historique de mes consultations | SELECT |
-| `modifier_rdv.php` | patient | déplacement d'un rendez-vous confirmé, à l'aide de l'agenda du médecin (même QR code, nouvelle salle si besoin) | SELECT, UPDATE RENDEZ_VOUS |
+| `index.php` | tout le monde | accueil du cabinet | aucune |
+| `doctors.php` | tout le monde | liste des médecins et recherche par nom ou spécialité, accents ignorés et mots de la même famille (dermatologue, généraliste…) | SELECT |
+| `register.php` | visiteur | création d'un compte patient, l'adresse e-mail sert de login | INSERT PERSONNE, PATIENT |
+| `login.php` / `logout.php` | tout le monde | connexion avec mot de passe haché et déconnexion | SELECT |
+| `book.php` | patient | prise de rendez-vous : créneau du médecin vérifié et salle libre attribuée | INSERT RENDEZ_VOUS |
+| `appointments.php` | patient | rendez-vous avec statut, salle et QR code, historique des consultations | SELECT |
+| `modifier_rdv.php` | patient | déplacement d'un rendez-vous confirmé, le QR code reste le même | UPDATE RENDEZ_VOUS |
 | `cancel.php` | patient | annulation d'un rendez-vous | UPDATE RENDEZ_VOUS |
-| `prescriptions.php` | patient | mes ordonnances et les médicaments prescrits | SELECT |
-| `payments.php` | patient | mes factures, moyen de paiement et total payé | SELECT |
-| `doctor_appointments.php` | praticien | liste de ses rendez-vous, avec accès à l'ordonnance de chacun | SELECT |
-| `ordonnance.php` | praticien | rédaction de l'ordonnance : quantité de chaque médicament | INSERT CONSULTATION, ORDONNANCE, PRESCRIRE |
-| `planning.php` | praticien, réceptionniste, administrateur | calendrier de la semaine (9h-12h, 14h-17h) ; le praticien voit le sien, la réceptionniste et l'administrateur choisissent un médecin ou tout le cabinet | SELECT |
-| `admin_staff.php` | administrateur | enregistrement d'un membre du personnel (praticien, réceptionniste ou administrateur) | INSERT PERSONNE, PRATICIEN ou RECEPTIONNISTE |
-| `salles.php` | administrateur | salles libres pour un créneau choisi (question 4 du rapport) | SELECT |
-| `admin_stats.php` | administrateur | statistiques du cabinet : rendez-vous et annulations par médecin, actes les plus réalisés et leur total (questions 9 et 10 du rapport) | SELECT |
-| `profil.php` | toute personne connectée | mes informations, modification du téléphone et du mot de passe, raccourcis vers mes pages | SELECT, UPDATE PERSONNE |
+| `prescriptions.php` | patient | ordonnances et médicaments prescrits avec posologie | SELECT |
+| `payments.php` | patient | factures, moyen de paiement et total des factures | SELECT |
+| `doctor_appointments.php` | praticien | rendez-vous, historique des consultations et accès à l'ordonnance | SELECT |
+| `ordonnance.php` | praticien | rédaction de l'ordonnance, quantité et posologie conservées | INSERT CONSULTATION, ORDONNANCE, PRESCRIRE |
+| `planning.php` | patient, praticien, réceptionniste, administrateur | agenda de la semaine : le patient voit les créneaux sans les noms des autres patients, le praticien voit son planning, l'accueil voit tout le cabinet et les patients arrivés | SELECT |
+| `admin_staff.php` | administrateur | enregistrement d'un membre du personnel | INSERT PERSONNE, PRATICIEN ou RECEPTIONNISTE |
+| `admin_stats.php` | administrateur | rendez-vous par médecin et actes médicaux les plus réalisés | SELECT |
+| `salles.php` | réceptionniste, administrateur | salles libres à un horaire choisi | SELECT |
+| `profil.php` | toute personne connectée | informations personnelles, modification du téléphone et du mot de passe, raccourcis | SELECT, UPDATE PERSONNE |
 
-Fichiers communs : `includes/header.php` (menu selon le rôle, thème clair ou sombre), `includes/footer.php`, `includes/functions.php` (sessions, contrôle des rôles, messages), `assets/style.css` et `assets/favicon.png`.
+Fichiers communs : `includes/header.php` (menu selon le rôle, thème clair ou sombre, icônes SVG), `includes/footer.php`, `includes/functions.php` (sessions, contrôle des rôles, messages, flèches SVG), `assets/style.css` et `assets/favicon.png`.
 
 Sécurité : mots de passe hachés avec bcrypt (`password_hash` / `password_verify`), requêtes préparées (PDO) contre l'injection SQL, sessions PHP, contrôle du rôle sur chaque page, textes affichés échappés (`htmlspecialchars`).
+
+## Utiliser la base hébergée
+
+Le site en ligne utilise la base PostgreSQL hébergée chez alwaysdata. Le serveur Java peut se brancher sur cette même base : un rendez-vous pris au poste d'accueil apparaît alors directement sur le site, et inversement. Le code ne change pas, seules les options de lancement changent.
+
+Serveur Java sur la base hébergée :
+
+```powershell
+cd reseau\serveur-java
+$mdp = Read-Host "Mot de passe de la base hébergée"
+java "-Dbd.url=jdbc:postgresql://postgresql-healoo.alwaysdata.net:5432/healoo_cabinet" "-Dbd.user=healoo" "-Dbd.password=$mdp" -cp ".;postgresql-42.7.4.jar" ServeurCMP
+```
+
+Sans `-Dcmp.date`, le serveur utilise la vraie date du jour, comme le site. Le client Python se lance ensuite normalement (`python client.py --id PER009`) : il parle au serveur Java, pas directement à la base.
+
+Site en local sur la base hébergée : dans `web/config.php`, remplacer les paramètres de connexion.
+
+```php
+$host = 'postgresql-healoo.alwaysdata.net';
+$port = '5432';
+$dbname = 'healoo_cabinet';
+$dbuser = 'healoo';
+$dbpass = 'MOT_DE_PASSE';
+```
+
+Le mot de passe de la base hébergée n'est jamais écrit dans le dépôt. L'accès à la base depuis l'extérieur doit être autorisé dans l'interface d'alwaysdata.
 
 ## Comptes de démonstration
 
@@ -241,11 +268,11 @@ SCAN|QR_TOKEN_ABC007
 QUIT
 ```
 
-Netcat en serveur, face au client Python :
+Netcat en serveur, face au client Python (sur un autre port que 5050, déjà utilisé si le serveur Java tourne) :
 
 ```powershell
-ncat -l 5050
-python client.py --id PER009
+ncat -l 6000
+python client.py --port 6000 --id PER009
 ```
 
 Les 15 tests de robustesse (respect du protocole, ligne trop longue, déconnexion brutale, modularité, base indisponible, injection SQL, port déjà utilisé, vérification des données, commande inconnue, port non ouvert, DNS non résolu, paramètres invalides, coupure du serveur, serveur lent, traces du client) sont décrits avec leurs captures dans le rapport, partie 9.7. Le site web est présenté dans la partie 10.
