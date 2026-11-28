@@ -25,7 +25,7 @@
     require 'includes/header.php';
 ?>
   <h1>Statistiques du cabinet</h1>
-  <div class="grid two">
+  <div class="grid two statistiques">
     <section class="card">
       <h2>Rendez-vous par médecin</h2>
       <div class="table-wrap"><table>

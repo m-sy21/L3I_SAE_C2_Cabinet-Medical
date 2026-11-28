@@ -14,22 +14,9 @@
     $lienTheme = $_GET;
     $lienTheme['theme'] = $theme === 'sombre' ? 'clair' : 'sombre';
     $lienTheme = '?' . http_build_query($lienTheme);
+
+    ob_start();
 ?>
-    <!doctype html>
-    <html lang="fr">
-    <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <title><?= e($pageTitle) ?> | Healoo</title>
-      <link rel="icon" type="image/png" href="assets/favicon.png">
-      <link rel="stylesheet" href="assets/style.css">
-    </head>
-    <body class="page-<?= e(basename($_SERVER['PHP_SELF'], '.php')) ?> theme-<?= $theme ?>">
-    <header class="topbar">
-      <a class="brand" href="index.php">
-        <span class="logo"><svg class="icone icone-plein" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg></span> Healoo
-      </a>
-      <nav>
         <a href="doctors.php">Médecins</a>
         <?php if (!empty($_SESSION['user'])): ?>
           <?php if ($_SESSION['user']['role'] === 'patient'): ?>
@@ -59,6 +46,10 @@
           <a href="login.php">Connexion</a>
           <a class="nav-cta" href="register.php">Créer un compte</a>
         <?php endif; ?>
+<?php
+    $liensNav = ob_get_clean();
+    ob_start();
+?>
         <a class="theme-toggle" href="<?= e($lienTheme) ?>" title="Changer de thème" aria-label="Changer de thème">
           <?php if ($theme === 'sombre'): ?>
             <svg class="icone icone-trait" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -66,7 +57,34 @@
             <svg class="icone icone-trait" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
           <?php endif; ?>
         </a>
-      </nav>
+<?php
+    $boutonTheme = ob_get_clean();
+?>
+    <!doctype html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title><?= e($pageTitle) ?> | Healoo</title>
+      <link rel="icon" type="image/png" href="assets/favicon.png">
+      <link rel="stylesheet" href="assets/style.css">
+    </head>
+    <body class="page-<?= e(basename($_SERVER['PHP_SELF'], '.php')) ?> theme-<?= $theme ?>">
+    <header class="topbar">
+      <a class="brand" href="index.php">
+        <span class="logo"><svg class="icone icone-plein" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg></span> Healoo
+      </a>
+      <nav class="nav-desktop" aria-label="Navigation principale"><?= $liensNav ?><?= $boutonTheme ?></nav>
+      <div class="topbar-actions">
+        <?= $boutonTheme ?>
+        <details class="menu-mobile">
+          <summary><span class="sr-only">Menu</span>
+            <svg class="icone icone-trait icone-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icone icone-trait icone-fermer" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </summary>
+          <nav aria-label="Navigation mobile"><?= $liensNav ?></nav>
+        </details>
+      </div>
     </header>
     <main class="container">
 <?php show_flash(); ?>
