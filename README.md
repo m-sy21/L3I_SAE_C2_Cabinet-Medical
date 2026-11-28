@@ -119,11 +119,11 @@ Options (facultatives) :
 | `-Dcmp.port` | port d'écoute du serveur | `5050` |
 | `-Dcmp.max` | nombre maximal de postes connectés en même temps | `50` |
 | `-Dcmp.delai` | délai d'inactivité avant déconnexion d'un poste (secondes) | `300` |
-| `-Dbd.url` | adresse de la base | `jdbc:postgresql://postgresql-healoo.alwaysdata.net:5432/healoo_cabinet` |
-| `-Dbd.user` / `-Dbd.password` | identifiants PostgreSQL | `healoo` / aucun mot de passe par défaut |
+| `-Dbd.url` | adresse de la base | `jdbc:postgresql://localhost:5432/cabinet` |
+| `-Dbd.user` / `-Dbd.password` | identifiants PostgreSQL | `postgres` / `postgres` |
 | `-Dcmp.date` | simule la date du jour (AAAA-MM-JJ) pour utiliser le jeu de données | date du jour |
 
-Pour utiliser la base locale, préciser `-Dbd.url=jdbc:postgresql://localhost:5432/cabinet` et `-Dbd.user=postgres`.
+Pour utiliser la base hébergée, préciser `-Dbd.url=jdbc:postgresql://postgresql-healoo.alwaysdata.net:5432/healoo_cabinet`, `-Dbd.user=healoo` et le mot de passe fourni par l'hébergeur.
 
 Le serveur affiche une trace horodatée de chaque connexion, requête reçue (`<-`), réponse envoyée (`->`) et requête rejetée.
 
