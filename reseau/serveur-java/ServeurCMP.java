@@ -28,9 +28,10 @@ import java.util.concurrent.Semaphore;
 public class ServeurCMP {
 
     static final int PORT = parametre("cmp.port", 5050, 1, 65535);
-    static final String BD_URL = System.getProperty("bd.url", "jdbc:postgresql://localhost:5432/cabinet");
-    static final String BD_USER = System.getProperty("bd.user", "postgres");
-    static final String BD_PASSWORD = System.getProperty("bd.password", "postgres");
+    static final String BD_URL = System.getProperty("bd.url",
+        "jdbc:postgresql://postgresql-healoo.alwaysdata.net:5432/healoo_cabinet");
+    static final String BD_USER = System.getProperty("bd.user", "healoo");
+    static final String BD_PASSWORD = System.getProperty("bd.password");
     static final int MAX_CLIENTS = parametre("cmp.max", 50, 1, 1000);
     static final int DELAI_INACTIVITE = parametre("cmp.delai", 300, 1, 86400) * 1000;
     static final int TAILLE_MAX_LIGNE = 1024;          // taille maximale d'une requête (caractères)
