@@ -131,11 +131,11 @@ body {
   font-size: 14px;
 }
 .footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 28px;
   text-align: center;
+}
+.footer-inner span {
+    display: block;
+    margin: 4px 0;
 }
 .footer strong { color: #fff; }
 .footer a { color: #fff; font-weight: 700; text-decoration: underline; }
