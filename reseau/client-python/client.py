@@ -9,11 +9,11 @@ Lancement : python client.py [--hote 127.0.0.1] [--port 5050] [--id PER009] [--d
   --delai : temps maximal d'attente d'une réponse du serveur, en secondes (10 par défaut)
   --trace : affiche aussi à l'écran les traces (messages envoyés et reçus)
 
-Les traces sont toujours enregistrées dans le fichier client_cmp.log (débogage).
+Les traces sont toujours enregistrées dans le fichier client_cmp.log .
 
 Scan du QR code : on saisit le texte du QR code (ce que renvoie un lecteur de QR code).
-Si OpenCV est installé (pip install opencv-python), on peut aussi donner le chemin
-d'une image de QR code : elle est décodée automatiquement.
+Si OpenCV est installé (pip install opencv-python sinon), on peut aussi donner le chemin
+d'une image de QR code pour la décoder.
 """
 import argparse
 import os
@@ -157,7 +157,7 @@ class Annule(Exception):
 
 
 def v_id(prefixe, exemple):
-    # chiffres ou lettres majuscules : PER006 (jeu de données) ou PER4F2A9C1 (compte créé sur le site)
+    # Sous forme de chiffres ou lettres majuscules : PER006 (via jeu de données) ou PER4F2A9C1 (compte créé sur le site)
     return lambda v: None if re.fullmatch(prefixe + r"[A-Z0-9]{3,9}", v) else f"identifiant attendu de la forme {exemple}."
 
 

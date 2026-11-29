@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_praticien();
 
     $stmt = $pdo->prepare("SELECT r.id_rdv, r.date_heure, r.statut,
@@ -24,7 +24,7 @@
 
     $libelles = ['confirme' => 'Confirmé', 'arrive' => 'Arrivé', 'honore' => 'Honoré', 'annule' => 'Annulé'];
     $pageTitle = 'Mes rendez-vous';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
   <h1>Mes rendez-vous</h1>
   <?php if (!$rows): ?><div class="card"><p>Vous n'avez pas encore de rendez-vous.</p></div><?php endif; ?>
@@ -37,7 +37,7 @@
     <td><?= e($r['prenom'] . ' ' . $r['nom']) ?></td>
     <td><?= e($r['numero_salle'] ?? 'Non renseignée') ?></td>
     <td><span class="badge badge-<?= e($r['statut']) ?>"><?= e($libelles[$r['statut']] ?? $r['statut']) ?></span></td>
-    <td><a class="text-link" href="ordonnance.php?id_rdv=<?= urlencode($r['id_rdv']) ?>">Ordonnance <?= icone_fleche('droite') ?></a></td>
+    <td><a class="text-link" href="<?= url('ordonnance.php') ?>?id_rdv=<?= urlencode($r['id_rdv']) ?>">Ordonnance <?= icone_fleche('droite') ?></a></td>
   </tr>
   <?php endforeach; ?>
   </tbody></table></div>
@@ -57,4 +57,4 @@
   <?php endforeach; ?>
   </tbody></table></div>
   <?php endif; ?>
-  <?php require 'includes/footer.php'; ?>
+  <?php require ROOT_PATH . '/includes/footer.php'; ?>

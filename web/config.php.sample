@@ -5,6 +5,14 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// chemin du site sur le disque et dans l'URL (BASE_URL vide si le site est à la racine)
+define('ROOT_PATH', __DIR__);
+$racineWeb = rtrim(str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+$racineSite = str_replace('\\', '/', __DIR__);
+define('BASE_URL', $racineWeb !== '' && stripos($racineSite, $racineWeb) === 0
+    ? substr($racineSite, strlen($racineWeb))
+    : '');
+
 $host = '127.0.0.1';
 $port = '5432';
 $dbname = 'cabinet';

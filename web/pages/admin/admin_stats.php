@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_role('administrateur');
 
     $stmt = $pdo->query("SELECT p.nom, p.prenom,
@@ -22,7 +22,7 @@
     $actes = $stmt->fetchAll();
 
     $pageTitle = 'Statistiques du cabinet';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
   <h1>Statistiques du cabinet</h1>
   <div class="grid two statistiques">
@@ -57,4 +57,4 @@
       </table></div>
     </section>
   </div>
-  <?php require 'includes/footer.php'; ?>
+  <?php require ROOT_PATH . '/includes/footer.php'; ?>

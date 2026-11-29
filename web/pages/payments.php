@@ -1,6 +1,6 @@
 <?php
-  require_once 'config.php';
-  require_once 'includes/functions.php';
+  require_once __DIR__ . '/../config.php';
+  require_once ROOT_PATH . '/includes/functions.php';
   require_patient();
 
     $idPatient = $_SESSION['user']['id_personne'];
@@ -26,7 +26,7 @@
     $factures = $stmt->fetchAll();
 
     $pageTitle = 'Mes paiements';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
   <h1>Mes paiements</h1>
   <div class="card">
@@ -49,4 +49,4 @@
   </tr>
   <?php endforeach; ?>
   </tbody></table></div>
-  <?php require 'includes/footer.php'; ?>
+  <?php require ROOT_PATH . '/includes/footer.php'; ?>

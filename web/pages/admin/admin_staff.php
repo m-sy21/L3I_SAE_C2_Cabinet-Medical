@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_login();
     if ($_SESSION['user']['role'] !== 'administrateur') {
         http_response_code(403); exit('Accès réservé à l’administrateur.');
@@ -50,7 +50,7 @@
 
                 $pdo->commit();
                 flash('Membre du personnel enregistré.');
-                header('Location: admin_staff.php'); exit;
+                redirect('admin_staff.php');
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 $error = 'Enregistrement impossible : ' . $e->getMessage();
@@ -58,11 +58,10 @@
         }
     }
     $pageTitle = 'Enregistrer le personnel';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
     <section class="form-card wide">
     <h1>Enregistrer un membre du personnel</h1>
-    <p>Fonctionnalité réservée à l'administrateur.</p>
     <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
     <form method="post">
     <div class="grid two">
@@ -87,4 +86,4 @@
     <button class="button" type="submit">Enregistrer</button>
     </form>
     </section>
-<?php require 'includes/footer.php'; ?>
+<?php require ROOT_PATH . '/includes/footer.php'; ?>

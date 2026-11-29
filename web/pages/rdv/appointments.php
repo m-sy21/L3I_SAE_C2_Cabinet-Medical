@@ -1,6 +1,6 @@
 <?php
-  require_once 'config.php';
-  require_once 'includes/functions.php';
+  require_once __DIR__ . '/../../config.php';
+  require_once ROOT_PATH . '/includes/functions.php';
   require_patient();
 
   $stmt = $pdo->prepare("SELECT r.id_rdv, r.date_heure, r.statut, r.id_praticien, r.jeton_qrcode, r.id_salle,
@@ -28,10 +28,10 @@
 
   $libelles = ['confirme'=>'Confirmé', 'arrive'=>'Arrivé', 'honore'=>'Honoré', 'annule'=>'Annulé'];
   $pageTitle = 'Mes rendez-vous';
-  require 'includes/header.php';
+  require ROOT_PATH . '/includes/header.php';
 ?>
   <h1>Mes rendez-vous</h1>
-  <p><a class="button" href="doctors.php">+ Prendre un rendez-vous</a></p>
+  <p><a class="button" href="<?= url('doctors.php') ?>">+ Prendre un rendez-vous</a></p>
   <?php if (!$rows): ?><div class="card"><p>Vous n'avez pas encore de rendez-vous.</p></div><?php endif; ?>
   <div class="table-wrap"><table>
   <thead><tr><th>Date</th><th>Médecin</th><th>Spécialité</th><th>Salle</th><th>Statut</th><th>QR code</th><th>Action</th></tr></thead>
@@ -57,9 +57,9 @@
   <?php if ($actif): ?>
     <div class="actions-rdv">
       <?php if ($r['statut'] === 'confirme'): ?>
-        <a class="pill pill-modifier" href="modifier_rdv.php?id=<?= e($r['id_rdv']) ?>">Modifier</a>
+        <a class="pill pill-modifier" href="<?= url('modifier_rdv.php') ?>?id=<?= e($r['id_rdv']) ?>">Modifier</a>
       <?php endif; ?>
-      <form method="post" action="cancel.php" onsubmit="return confirm('Annuler ce rendez-vous ?')">
+      <form method="post" action="<?= url('cancel.php') ?>" onsubmit="return confirm('Annuler ce rendez-vous ?')">
         <input type="hidden" name="id_rdv" value="<?= e($r['id_rdv']) ?>">
         <button class="pill pill-annuler" type="submit">Annuler</button>
       </form>
@@ -85,4 +85,4 @@
   <?php endforeach; ?>
   </tbody></table></div>
   <?php endif; ?>
-  <?php require 'includes/footer.php'; ?>
+  <?php require ROOT_PATH . '/includes/footer.php'; ?>

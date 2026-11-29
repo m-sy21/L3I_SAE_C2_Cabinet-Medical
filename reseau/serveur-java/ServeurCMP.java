@@ -198,7 +198,7 @@ class GestionClient implements Runnable {
     // commandes
 
     /** IDENT|id_receptionniste : identifie la réceptionniste du poste dans la table RECEPTIONNISTE
-     *  (identification sans mot de passe : identifier != authentifier). */
+     *  (identification sans mot de passe). */
     String ident(String idPersonne) throws SQLException {
         String sql = "SELECT p.nom, p.prenom FROM RECEPTIONNISTE r "
                    + "JOIN PERSONNE p ON p.id_personne = r.id_receptionniste WHERE r.id_receptionniste = ?";

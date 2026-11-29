@@ -1,6 +1,6 @@
-/* Healoo : feuille de style du site (projet SAE L3 Informatique, 2026-2027) */
+/* Healoo */
 
-/* 1. Bases */
+/* bases */
 * { box-sizing: border-box; }
 
 .sr-only {
@@ -15,8 +15,6 @@
   border: 0;
 }
 
-/* La page occupe toujours toute la hauteur de l'écran :
-   le footer reste en bas, quel que soit le zoom */
 html { height: 100%; }
 body {
   margin: 0;
@@ -33,7 +31,7 @@ body {
   margin: 42px auto;
 }
 
-/* 2. En-tête */
+/* en-tête */
 .topbar {
   position: sticky;
   top: 0;
@@ -44,7 +42,6 @@ body {
   gap: 20px;
   padding: 12px max(5vw, 20px);
   background: #173b59;
-  box-shadow: 0 2px 14px #0b1e2e40;
 }
 .brand {
   display: flex;
@@ -87,7 +84,6 @@ body {
 .topbar nav a:hover,
 .topbar-actions a:hover { background: #ffffff1f; color: #fff; }
 
-/* Bulle avec l'icône utilisateur et le nom */
 .topbar nav a.nav-user {
   display: inline-flex;
   align-items: center;
@@ -101,54 +97,51 @@ body {
 .icone-trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icone-plein { fill: currentColor; }
 
-/* Bouton « Créer un compte » */
 .topbar nav a.nav-cta { background: #25a3a0; color: #fff; font-weight: 700; }
 .topbar nav a.nav-cta:hover { background: #1e8c89; }
 
-/* Bouton du thème (lune / soleil) */
 .topbar a.theme-toggle { padding: 7px 10px; font-size: 17px; line-height: 1; }
 .topbar a.theme-toggle .icone { width: 18px; height: 18px; vertical-align: -4px; }
 
-/* Page active : le lien du menu est surligné en blanc */
-.page-index .topbar nav a[href="index.php"],
-.page-doctors .topbar nav a[href="doctors.php"],
-.page-book .topbar nav a[href="doctors.php"],
-.page-appointments .topbar nav a[href="appointments.php"],
-.page-modifier_rdv .topbar nav a[href="appointments.php"],
-.page-prescriptions .topbar nav a[href="prescriptions.php"],
-.page-payments .topbar nav a[href="payments.php"],
-.page-doctor_appointments .topbar nav a[href="doctor_appointments.php"],
-.page-planning .topbar nav a[href="planning.php"],
-.page-admin_staff .topbar nav a[href="admin_staff.php"],
-.page-admin_stats .topbar nav a[href="admin_stats.php"],
-.page-salles .topbar nav a[href="salles.php"],
-.page-profil .topbar nav a[href="profil.php"],
-.page-login .topbar nav a[href="login.php"] {
+/* page active */
+.page-index .topbar nav a[href$="/index.php"],
+.page-doctors .topbar nav a[href$="/doctors.php"],
+.page-book .topbar nav a[href$="/doctors.php"],
+.page-appointments .topbar nav a[href$="/appointments.php"],
+.page-modifier_rdv .topbar nav a[href$="/appointments.php"],
+.page-prescriptions .topbar nav a[href$="/prescriptions.php"],
+.page-payments .topbar nav a[href$="/payments.php"],
+.page-doctor_appointments .topbar nav a[href$="/doctor_appointments.php"],
+.page-planning .topbar nav a[href$="/planning.php"],
+.page-admin_staff .topbar nav a[href$="/admin_staff.php"],
+.page-admin_stats .topbar nav a[href$="/admin_stats.php"],
+.page-salles .topbar nav a[href$="/salles.php"],
+.page-profil .topbar nav a[href$="/profil.php"],
+.page-login .topbar nav a[href$="/login.php"] {
   background: #fff;
   color: #173b59;
 }
 
-/* 3. Pied de page */
+/* pied de page */
 .footer {
   flex-shrink: 0;
-  padding: 28px 20px;
+  padding: 18px 20px;
   background: #173b59;
-  color: #fff;
+  color: #dbe7f0;
+  font-size: 14px;
 }
 .footer-inner {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 28px;
   text-align: center;
-  font-size: 17px;
 }
+.footer strong { color: #fff; }
 .footer a { color: #fff; font-weight: 700; text-decoration: underline; }
 .footer a:hover { color: #b9cfe0; }
-.footer-ligne { display: inline-flex; align-items: center; gap: 8px; }
-.icone-sep { width: 6px; height: 6px; vertical-align: middle; }
 
-/* 4. Titres et textes */
+/* titres et textes */
 .container > h1 { color: #173b59; margin-bottom: 22px; }
 .container > h1::after {
   content: "";
@@ -173,32 +166,19 @@ body {
   cursor: pointer;
 }
 
-/* 5. Bandeau d'accueil */
+/* bandeau d'accueil */
 .hero {
-  position: relative;
-  overflow: hidden;
   margin-bottom: 28px;
-  padding: 58px 8%;
+  padding: 52px 6%;
   border: 1px solid #dbe8f0;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #e8f2f8 0%, #e3f5f3 100%);
-  box-shadow: 0 8px 24px #18334a14;
+  border-radius: 12px;
+  background: #e8f2f8;
   color: #173b59;
-}
-.hero-icone {
-  position: absolute;
-  right: 6%;
-  top: 50%;
-  width: 220px;
-  height: 220px;
-  transform: translateY(-50%);
-  fill: #1d648814;
 }
 .hero h1 { margin: 8px 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.1; color: #173b59; }
 .hero p { max-width: 650px; color: #4f6478; }
-.hero .eyebrow { color: #25a3a0; }
 
-/* 6. Boutons */
+/* boutons */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .button {
   display: inline-block;
@@ -207,18 +187,17 @@ body {
   border-radius: 10px;
   background: #1d6488;
   color: #fff;
+  font: inherit;
   font-weight: 700;
+  line-height: 1.3;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 3px 10px #1d648833;
-  transition: background .15s, transform .1s;
+  transition: background .15s;
 }
 .button:hover { background: #164d69; }
-.button:active { transform: translateY(1px); }
 .button.secondary { background: #fff; color: #1d6488; border: 1px solid #b8d0df; box-shadow: none; }
 .button.secondary:hover { background: #f2f7fb; }
 
-/* Bulles « Modifier » / « Annuler » dans Mes rendez-vous */
 .actions-rdv { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .actions-rdv form { margin: 0; }
 .pill {
@@ -237,7 +216,7 @@ body {
 .pill-annuler { background: #fdecea; color: #b03a2e; }
 .pill-annuler:hover { background: #f9d6d2; }
 
-/* 7. Grilles et cartes */
+/* grilles et cartes */
 .grid { display: grid; gap: 18px; }
 .grid.two { grid-template-columns: repeat(2, 1fr); }
 .grid.three { grid-template-columns: repeat(3, 1fr); }
@@ -245,16 +224,14 @@ body {
 .form-card {
   padding: 22px;
   border: 1px solid #e4eaf0;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: 0 5px 18px #18334a0a;
 }
-.card { transition: transform .15s, box-shadow .15s; }
-.grid .card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px #18334a17; }
+a.card:hover { border-color: #b8d0df; }
 .card h2 { margin-top: 0; font-size: 21px; color: #234b68; }
 
-/* 8. Formulaires */
-.form-card { max-width: 560px; margin: 20px auto; padding: 28px; border-top: 4px solid #1d6488; }
+/* formulaires */
+.form-card { max-width: 560px; margin: 20px auto; padding: 28px; }
 .form-card.wide { max-width: 850px; }
 .form-card h1 { margin-top: 0; }
 .form-card form,
@@ -278,7 +255,6 @@ select:focus { outline: 0; border-color: #1d6488; box-shadow: 0 0 0 3px #1d64882
 .search { display: flex; gap: 10px; max-width: 600px; margin: 18px 0 24px; }
 .search input { flex: 1; }
 
-/* Quantités (+ / −) des ordonnances */
 .qty { display: flex; align-items: center; gap: 8px; }
 .qty input { width: 64px; padding: 8px 6px; text-align: center; }
 .qty-button {
@@ -293,7 +269,7 @@ select:focus { outline: 0; border-color: #1d6488; box-shadow: 0 0 0 3px #1d64882
 }
 .qty-button:hover { background: #e8f2f8; }
 
-/* 9. Messages */
+/* messages */
 .alert {
   margin: 0 0 18px;
   padding: 12px 15px;
@@ -305,7 +281,7 @@ select:focus { outline: 0; border-color: #1d6488; box-shadow: 0 0 0 3px #1d64882
 }
 .alert.error { border-left-color: #c0392b; background: #fff0ef; color: #923b32; }
 
-/* 10. Tableaux */
+/* tableaux */
 .table-wrap {
   overflow-x: auto;
   border: 1px solid #e3e9ef;
@@ -335,14 +311,14 @@ tbody tr:hover { background: #f7fafd; }
 .statistiques td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .statistiques td:not(:first-child) { white-space: nowrap; }
 
-/* 11. Badges de statut */
+/* badges de statut */
 .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 .badge-confirme { background: #e3eefb; color: #1d5d9b; }
 .badge-arrive { background: #fff2dc; color: #a0620a; }
 .badge-honore { background: #e3f4e8; color: #23703c; }
 .badge-annule { background: #eef0f3; color: #6b7684; }
 
-/* 12. Planning (calendrier de la semaine) */
+/* planning (calendrier de la semaine) */
 .cal-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 10px 0 14px; }
 .cal-titre { text-align: center; font-size: 19px; font-weight: 700; color: #173b59; }
 .cal-titre span { display: block; font-size: 14px; font-weight: 400; color: #69788b; }
@@ -375,7 +351,7 @@ table.calendrier tbody tr:hover { background: transparent; }
 .cal-honore { background: #e3f4e8; color: #23703c; border-color: #2f8a4c; }
 .cal-annule { background: #eef0f3; color: #6b7684; border-color: #a3adb8; text-decoration: line-through; }
 
-/* 13. Mon profil */
+/* mon profil */
 .profil-tete { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
 .profil-tete h1 { margin: 0 0 6px; }
 .avatar {
@@ -400,7 +376,7 @@ table.calendrier tbody tr:hover { background: transparent; }
 .infos dt { color: #69788b; font-size: 14px; }
 .infos dd { margin: 0; font-weight: 600; }
 
-/* 14. En-tête mobile et petits écrans */
+/* en-tête mobile et petits écrans */
 @media (max-width: 1150px) {
   .topbar { gap: 12px; padding: 10px max(16px, 4vw); }
   .topbar .nav-desktop { display: none; }
@@ -471,7 +447,7 @@ table.calendrier tbody tr:hover { background: transparent; }
   .statistiques td { padding: 8px 6px; font-size: 13px; }
 }
 
-/* 15. Thème sombre (activé par le bouton lune du menu) */
+/* thème sombre (activé par le bouton lune du menu) */
 body.theme-sombre { background: #0f1a24; color: #dbe6ef; }
 .theme-sombre .topbar,
 .theme-sombre .footer { background: #0a131b; }
@@ -510,11 +486,9 @@ body.theme-sombre { background: #0f1a24; color: #dbe6ef; }
 .theme-sombre .qty-button { background: #162433; color: #7cc0e6; border-color: #2c4357; }
 
 /* bandeau d'accueil */
-.theme-sombre .hero { background: linear-gradient(135deg, #16324a 0%, #123c3c 100%); border-color: #24384a; }
+.theme-sombre .hero { background: #16324a; border-color: #24384a; }
 .theme-sombre .hero h1 { color: #fff; }
 .theme-sombre .hero p { color: #b9cfe0; }
-.theme-sombre .hero .eyebrow { color: #4fd1c5; }
-.theme-sombre .hero::after { color: #ffffff10; }
 
 /* messages */
 .theme-sombre .alert { background: #15362a; color: #a6e3bf; }

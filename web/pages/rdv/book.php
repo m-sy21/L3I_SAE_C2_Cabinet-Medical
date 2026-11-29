@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_patient();
 
     $doctorId = $_GET['doctor'] ?? $_POST['doctor'] ?? '';
@@ -53,8 +53,7 @@
                         ]);
                         $pdo->commit();
                         flash('Votre demande de rendez-vous a été enregistrée.');
-                        header('Location: appointments.php');
-                        exit;
+                        redirect('appointments.php');
                     }
                 }
             } catch (Throwable $e) {
@@ -64,7 +63,7 @@
         }
     }
     $pageTitle = 'Prendre rendez-vous';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
     <section class="form-card">
         <h1>Prendre rendez-vous</h1>
@@ -76,4 +75,4 @@
         <button class="button" type="submit">Confirmer le rendez-vous</button>
         </form>
     </section>
-<?php require 'includes/footer.php'; ?>
+<?php require ROOT_PATH . '/includes/footer.php'; ?>

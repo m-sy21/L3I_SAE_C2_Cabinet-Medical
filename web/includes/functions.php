@@ -5,10 +5,40 @@
         return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
     }
 
+    // nom de la page => son chemin
+    const PAGES = [
+        'index.php'               => 'index.php',
+        'login.php'               => 'pages/common/login.php',
+        'logout.php'              => 'pages/common/logout.php',
+        'register.php'            => 'pages/common/register.php',
+        'doctors.php'             => 'pages/common/doctors.php',
+        'planning.php'            => 'pages/common/planning.php',
+        'profil.php'              => 'pages/common/profil.php',
+        'salles.php'              => 'pages/common/salles.php',
+        'appointments.php'        => 'pages/rdv/appointments.php',
+        'book.php'                => 'pages/rdv/book.php',
+        'cancel.php'              => 'pages/rdv/cancel.php',
+        'modifier_rdv.php'        => 'pages/rdv/modifier_rdv.php',
+        'admin_staff.php'         => 'pages/admin/admin_staff.php',
+        'admin_stats.php'         => 'pages/admin/admin_stats.php',
+        'doctor_appointments.php' => 'pages/doctor_appointments.php',
+        'ordonnance.php'          => 'pages/ordonnance.php',
+        'payments.php'            => 'pages/payments.php',
+        'prescriptions.php'       => 'pages/prescriptions.php',
+    ];
+
+    function url(string $page): string {
+        return BASE_URL . '/' . (PAGES[$page] ?? $page);
+    }
+
+    function redirect(string $page, string $query = ''): void {
+        header('Location: ' . url($page) . $query);
+        exit;
+    }
+
     function require_login(): void {
         if (empty($_SESSION['user'])) {
-            header('Location: login.php');
-            exit;
+            redirect('login.php');
         }
     }
 
@@ -44,7 +74,6 @@
         }
     }
 
-    // Vérifie que l'utilisateur connecté a un des rôles autorisés
     function require_role(string ...$roles): void {
         require_login();
         if (!in_array($_SESSION['user']['role'], $roles, true)) {
@@ -53,8 +82,7 @@
         }
     }
 
-    // Renvoie le nom du navigateur utilisé (Edge est testé avant Chrome
-    // car son identifiant contient aussi le mot "Chrome")
+    // Edge avant Chrome : son user-agent contient aussi "Chrome"
     function nom_navigateur(): string {
         $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
         if (str_contains($ua, 'Edg'))     return 'Microsoft Edge';

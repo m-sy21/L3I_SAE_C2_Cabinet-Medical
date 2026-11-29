@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_role('administrateur', 'receptionniste');
 
     $dateTime = str_replace('T', ' ', trim($_GET['date_heure'] ?? ''));
@@ -21,7 +21,7 @@
     }
 
     $pageTitle = 'Salles libres';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
   <h1>Salles libres</h1>
   <form method="get" class="search">
@@ -47,4 +47,4 @@
       </table></div>
     <?php endif; ?>
   <?php endif; ?>
-  <?php require 'includes/footer.php'; ?>
+  <?php require ROOT_PATH . '/includes/footer.php'; ?>

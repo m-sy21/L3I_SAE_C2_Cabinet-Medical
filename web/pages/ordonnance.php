@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_praticien();
 
     $idRdv = $_GET['id_rdv'] ?? $_POST['id_rdv'] ?? '';
@@ -108,8 +108,7 @@
 
             $pdo->commit();
             flash('Ordonnance enregistrée.');
-            header('Location: ordonnance.php?id_rdv=' . urlencode($idRdv));
-            exit;
+            redirect('ordonnance.php', '?id_rdv=' . urlencode($idRdv));
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             $error = "Erreur lors de l'enregistrement : " . $e->getMessage();
@@ -117,14 +116,13 @@
     }
 
     $pageTitle = 'Ordonnance';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
   <h1>Ordonnance</h1>
   <div class="card">
-    <p class="eyebrow">RENDEZ-VOUS</p>
     <h2>RDV du <?= e(date('d/m/Y H:i', strtotime($rdv['date_heure']))) ?> avec <?= e($rdv['prenom_patient'] . ' ' . $rdv['nom_patient']) ?></h2>
     <p><?= e($rdv['statut']) ?><?php if ($rdv['numero_salle'] !== null): ?> · Salle <?= e($rdv['numero_salle']) ?><?php endif; ?></p>
-    <p><a class="text-link" href="doctor_appointments.php"><?= icone_fleche('gauche') ?> Mes rendez-vous</a></p>
+    <p><a class="text-link" href="<?= url('doctor_appointments.php') ?>"><?= icone_fleche('gauche') ?> Mes rendez-vous</a></p>
   </div>
 
   <h2>Médicaments</h2>
@@ -164,4 +162,4 @@
       });
     });
   </script>
-  <?php require 'includes/footer.php'; ?>
+  <?php require ROOT_PATH . '/includes/footer.php'; ?>

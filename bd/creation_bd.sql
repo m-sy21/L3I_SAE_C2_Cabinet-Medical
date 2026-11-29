@@ -1,12 +1,13 @@
---  SAÉ Cabinet médical - création de la base (DDL) et jeu de données (DML)
---  PostgreSQL
+/* SAÉ Cabinet médical
+    Création des tables et insertions
+*/
 
--- 0. Types énumérés
+/*Types énumérés*/
 
 CREATE TYPE statut_rdv AS ENUM ('confirme', 'arrive', 'annule', 'honore');
 CREATE TYPE moyen_paiement_type AS ENUM ('CB', 'especes', 'cheque');
 
--- 1. Tables sans clé étrangère (entités indépendantes)
+/*Entités indépendantes */
 
 CREATE TABLE PERSONNE (
     id_personne     VARCHAR(10)     NOT NULL,
@@ -60,9 +61,7 @@ CREATE TABLE ACTE_MEDICAL (
     CONSTRAINT pk_acte_medical PRIMARY KEY (id_acte),
     CONSTRAINT ck_acte_tarif CHECK (tarif >= 0)
 );
--- 2. Tables héritées de PERSONNE (is_a)
-
--- Patient hérite de Personne : PK = FK vers PERSONNE
+-- Tables héritées de PERSONNE
 CREATE TABLE PATIENT (
     id_patient      VARCHAR(10)     NOT NULL,
     numero_secu     VARCHAR(15)     NULL     UNIQUE,
@@ -71,7 +70,6 @@ CREATE TABLE PATIENT (
         REFERENCES PERSONNE (id_personne)
 );
 
--- Praticien hérite de Personne : PK = FK vers PERSONNE
 CREATE TABLE PRATICIEN (
     id_praticien    VARCHAR(10)     NOT NULL,
     n_rpps          VARCHAR(11)     NOT NULL    UNIQUE,
@@ -83,7 +81,6 @@ CREATE TABLE PRATICIEN (
         REFERENCES SPECIALITE (id_specialite)
 );
 
--- Réceptionniste hérite de Personne : PK = FK vers PERSONNE
 CREATE TABLE RECEPTIONNISTE (
     id_receptionniste VARCHAR(10)   NOT NULL,
     poste_accueil   VARCHAR(20)     NOT NULL,
@@ -93,7 +90,7 @@ CREATE TABLE RECEPTIONNISTE (
 );
 
 
--- 3. Table RENDEZ_VOUS
+--RENDEZ_VOUS
 
 CREATE TABLE RENDEZ_VOUS (
     id_rdv          VARCHAR(12)     NOT NULL,
@@ -113,7 +110,7 @@ CREATE TABLE RENDEZ_VOUS (
         REFERENCES SALLE (id_salle)
 );
 
--- 4. Table CONSULTATION
+-- CONSULTATION
 
 CREATE TABLE CONSULTATION (
     id_consultation VARCHAR(12)     NOT NULL,
@@ -125,7 +122,7 @@ CREATE TABLE CONSULTATION (
         REFERENCES RENDEZ_VOUS (id_rdv)
 );
 
--- 5. Table FACTURE
+-- FACTURE
 
 CREATE TABLE FACTURE (
     id_facture      VARCHAR(12)     NOT NULL,
@@ -138,7 +135,7 @@ CREATE TABLE FACTURE (
         REFERENCES CONSULTATION (id_consultation),
     CONSTRAINT ck_facture_montant CHECK (montant >= 0)
 );
--- 6. Table ORDONNANCE
+-- Table ORDONNANCE
 
 CREATE TABLE ORDONNANCE (
     id_ordonnance   VARCHAR(12)     NOT NULL,
@@ -150,7 +147,7 @@ CREATE TABLE ORDONNANCE (
         REFERENCES CONSULTATION (id_consultation)
 );
 
--- 7. Tables associatives (N-N)
+-- Tables associatives 
 
 -- REALISER : association N-N entre CONSULTATION et ACTE_MEDICAL
 CREATE TABLE REALISER (
@@ -178,7 +175,7 @@ CREATE TABLE PRESCRIRE (
 );
 
 
--- 1. PERSONNE (10 personnes : 5 patients + 3 praticiens + 1 réceptionniste + 1 administrateur)
+-- 1. Insertion de personnes (patients, praticiens, réceptionniste, administrateur et personne n'ayant pas de compte)
 --    login (adresse e-mail), mot_de_passe, role : compte du site web (NULL si la personne n'a pas de compte)
 --    mots de passe hachés avec bcrypt (password_hash de PHP) ; mot de passe de démonstration : motdepasse123
 INSERT INTO PERSONNE VALUES ('PER001', 'Dupont',    'Marie',    '1985-03-15', '0601020304', 'marie.dupont@mail.fr',    '$2y$10$fAmVunO.OB7AbvAGx3YkB.F62aY3F9W8wdSiPzY/gdYwh4F05Si1m', 'patient');

@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
 
     $error = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -39,8 +39,7 @@
                         ->execute(['id'=>$personId]);
                     $pdo->commit();
                     flash('Votre compte a été créé. Vous pouvez maintenant vous connecter.');
-                    header('Location: login.php');
-                    exit;
+                    redirect('login.php');
                 }
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
@@ -49,7 +48,7 @@
         }
     }
     $pageTitle = 'Créer un compte';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
 <section class="form-card">
     <h1>Créer un compte patient</h1>
@@ -65,4 +64,4 @@
     <button class="button" type="submit">Créer mon compte</button>
     </form>
 </section>
-<?php require 'includes/footer.php'; ?>
+<?php require ROOT_PATH . '/includes/footer.php'; ?>

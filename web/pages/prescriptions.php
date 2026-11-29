@@ -1,6 +1,6 @@
 <?php
-  require_once 'config.php';
-  require_once 'includes/functions.php';
+  require_once __DIR__ . '/../config.php';
+  require_once ROOT_PATH . '/includes/functions.php';
   require_patient();
 
     $idPatient = $_SESSION['user']['id_personne'];
@@ -18,7 +18,6 @@
     $stmt->execute(['patient' => $idPatient]);
     $ordonnances = $stmt->fetchAll();
 
-    // Médicaments prescrits (PRESCRIRE + MEDICAMENT), regroupés par ordonnance
     $stmt = $pdo->prepare("SELECT pre.id_ordonnance, m.nom, m.dosage, pre.posologie, pre.quantite
                           FROM PRESCRIRE pre
                           JOIN MEDICAMENT m ON m.id_medicament = pre.id_medicament
@@ -34,7 +33,7 @@
     }
 
     $pageTitle = 'Mes ordonnances';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
   <h1>Mes ordonnances</h1>
   <?php if (!$ordonnances): ?><div class="card"><p>Vous n'avez pas encore d'ordonnance.</p></div><?php endif; ?>
@@ -57,4 +56,4 @@
     </tbody></table></div>
   </div>
   <?php endforeach; ?>
-  <?php require 'includes/footer.php'; ?>
+  <?php require ROOT_PATH . '/includes/footer.php'; ?>

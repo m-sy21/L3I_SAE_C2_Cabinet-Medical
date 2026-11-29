@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_login();
 
     $id   = $_SESSION['user']['id_personne'];
@@ -36,15 +36,13 @@
             } elseif ($nouveau !== $confirm) {
                 flash('Les deux nouveaux mots de passe ne sont pas identiques.', 'error');
             } else {
-                // le mot de passe est stocké haché (bcrypt), jamais en clair
                 $stmt = $pdo->prepare("UPDATE PERSONNE SET mot_de_passe = :mdp WHERE id_personne = :id");
                 $stmt->execute(['mdp' => password_hash($nouveau, PASSWORD_DEFAULT), 'id' => $id]);
                 flash('Mot de passe modifié.');
             }
         }
 
-        header('Location: profil.php');
-        exit;
+        redirect('profil.php');
     }
 
     $stmt = $pdo->prepare("SELECT p.nom, p.prenom, p.date_naissance, p.telephone, p.login, p.role,
@@ -85,7 +83,7 @@
         $raccourcis[] = ['payments.php', 'Mes paiements',
                          number_format((float) $stmt->fetchColumn(), 2, ',', ' ') . ' €', 'payés au total'];
     } else {
-        // Personnel : rendez-vous du jour (les siens pour un praticien, tout le cabinet sinon)
+        // personnel : rendez-vous du jour
         $sql = "SELECT COUNT(*) FROM RENDEZ_VOUS
                 WHERE date_heure::date = CURRENT_DATE AND statut <> 'annule'";
         $params = [];
@@ -106,12 +104,11 @@
         $raccourcis[] = ['doctors.php', 'Médecins', '', 'voir la liste des médecins'];
     }
 
-    // Initiales (1re lettre du prénom et du nom ; le /u gère les lettres accentuées)
     preg_match('/^./u', $moi['prenom'], $p1);
     preg_match('/^./u', $moi['nom'], $n1);
     $initiales = ($p1[0] ?? '') . ($n1[0] ?? '');
     $pageTitle = 'Mon profil';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
 <div class="profil-tete">
   <div class="avatar"><?= e($initiales) ?></div>
@@ -123,7 +120,7 @@
 
 <div class="grid three raccourcis">
   <?php foreach ($raccourcis as [$lien, $titre, $chiffre, $texte]): ?>
-    <a class="card raccourci" href="<?= e($lien) ?>">
+    <a class="card raccourci" href="<?= e(url($lien)) ?>">
       <span class="eyebrow"><?= e($titre) ?></span>
       <?php if ($chiffre !== ''): ?><strong><?= e((string) $chiffre) ?></strong><?php endif; ?>
       <span class="muted"><?= e($texte) ?> <?= icone_fleche('droite') ?></span>
@@ -178,4 +175,4 @@
   </div>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require ROOT_PATH . '/includes/footer.php'; ?>

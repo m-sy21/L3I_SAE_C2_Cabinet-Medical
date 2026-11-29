@@ -1,6 +1,6 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     $error = '';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -17,13 +17,12 @@
                 'role'=>$user['role'],
                 'name'=>$user['prenom'] . ' ' . $user['nom']
             ];
-            header('Location: index.php');
-            exit;
+            redirect('index.php');
         }
         $error = 'Identifiants incorrects.';
     }
     $pageTitle = 'Connexion';
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
 <section class="form-card">
     <h1>Connexion</h1>
@@ -34,6 +33,6 @@
     <label>Mot de passe<input type="password" name="password" required></label>
     <button class="button" type="submit">Se connecter</button>
     </form>
-    <p>Pas encore de compte ? <a href="register.php">Créer un compte</a></p>
+    <p>Pas encore de compte ? <a href="<?= url('register.php') ?>">Créer un compte</a></p>
 </section>
-<?php require 'includes/footer.php'; ?>
+<?php require ROOT_PATH . '/includes/footer.php'; ?>

@@ -1,11 +1,10 @@
 <?php
-    require_once 'config.php';
-    require_once 'includes/functions.php';
+    require_once __DIR__ . '/../../config.php';
+    require_once ROOT_PATH . '/includes/functions.php';
     require_role('patient', 'praticien', 'administrateur', 'receptionniste');
 
     $role = $_SESSION['user']['role'];
 
-    // Semaine affichée : celle qui contient la date choisie (sinon aujourd'hui)
     $jour = $_GET['jour'] ?? date('Y-m-d');
     $d = DateTime::createFromFormat('Y-m-d', $jour);
     if (!$d || $d->format('Y-m-d') !== $jour) {
@@ -14,21 +13,18 @@
     $lundi = (clone $d)->modify('monday this week')->setTime(0, 0);
     $samedi = (clone $lundi)->modify('+5 days');
 
-    // Un praticien ne voit que son planning ;
-    // l'administrateur et la réceptionniste peuvent choisir un médecin (ou tous)
+    // un praticien ne voit que son planning
     if ($role === 'praticien') {
         $medecin = $_SESSION['user']['id_personne'];
     } else {
         $medecin = $_GET['medecin'] ?? '';
     }
 
-    // Liste des médecins pour le menu déroulant
     $medecins = $pdo->query("SELECT pr.id_praticien, p.nom, p.prenom
                              FROM PRATICIEN pr
                              JOIN PERSONNE p ON p.id_personne = pr.id_praticien
                              ORDER BY p.nom")->fetchAll();
 
-    // Rendez-vous de la semaine (du lundi au vendredi)
     $sql = "SELECT r.date_heure, r.statut,
                    pat.nom AS nom_patient, pat.prenom AS prenom_patient,
                    med.nom AS nom_medecin, s.numero AS salle
@@ -46,7 +42,7 @@
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
 
-    // On range chaque rendez-vous dans sa case : [jour][créneau de 30 min]
+    // $cases[jour][créneau] = liste des rdv
     $cases = [];
     $nbRdv = 0;
     foreach ($stmt->fetchAll() as $r) {
@@ -75,8 +71,7 @@
         $arrives = $stmtArrives->fetchAll();
     }
 
-    // Créneaux affichés : de 8h à 18h, par demi-heure
-    // Horaires d'ouverture du cabinet : 9h-12h et 14h-17h
+    // créneaux de 30 min de 8h à 18h ; le cabinet ouvre 9h-12h et 14h-17h
     $creneaux = [];
     for ($h = 8; $h < 18; $h++) {
         $creneaux[] = sprintf('%02d:00', $h);
@@ -96,7 +91,7 @@
 
     $pageTitle = $role === 'praticien' ? 'Mon planning'
                : ($role === 'patient' ? 'Agenda des médecins' : 'Planning du cabinet');
-    require 'includes/header.php';
+    require ROOT_PATH . '/includes/header.php';
 ?>
 <h1><?= e($pageTitle) ?></h1>
 
@@ -197,4 +192,4 @@
   </table>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require ROOT_PATH . '/includes/footer.php'; ?>
