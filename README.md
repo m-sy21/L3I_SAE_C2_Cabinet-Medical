@@ -60,10 +60,15 @@ reseau/
     client.py              client du poste d'accueil (menu en console)
 web/
   config.php.sample        modèle de configuration de la connexion à la base
+  index.php                page d'accueil
   includes/                en-tête, pied de page et fonctions communes
   assets/                  feuille de style et favicon
-  *.php                    pages du site
-docs/                      rapport final (PDF), schéma d'architecture, sujet et documents
+  pages/
+    common/                connexion, inscription, médecins, planning, profil, salles
+    rdv/                   prise, modification et annulation de rendez-vous
+    admin/                 gestion du personnel et statistiques
+    *.php                  ordonnances, paiements, rendez-vous du praticien (à la racine de pages/)
+docs/                      rapport final (PDF), MCD, diagramme de Gantt et schéma d'architecture
 ```
 
 ## Prérequis
@@ -190,27 +195,27 @@ php -S localhost:8080
 
 puis ouvrir http://localhost:8080 dans le navigateur.
 
-Pages du site (dossier `web/`), selon le rôle de la personne connectée :
+Pages du site (dossier `web/pages/`, sauf `index.php` qui est à la racine de `web/`), selon le rôle de la personne connectée :
 
 | Page | Accès | Rôle de la page | Base de données |
 |---|---|---|---|
 | `index.php` | tout le monde | accueil du cabinet | aucune |
-| `doctors.php` | tout le monde | liste des médecins et recherche par nom ou spécialité, accents ignorés et mots de la même famille (dermatologue, généraliste…) | SELECT |
-| `register.php` | visiteur | création d'un compte patient, l'adresse e-mail sert de login | INSERT PERSONNE, PATIENT |
-| `login.php` / `logout.php` | tout le monde | connexion avec mot de passe haché et déconnexion | SELECT |
-| `book.php` | patient | prise de rendez-vous : créneau du médecin vérifié et salle libre attribuée | INSERT RENDEZ_VOUS |
-| `appointments.php` | patient | rendez-vous avec statut, salle et QR code, historique des consultations | SELECT |
-| `modifier_rdv.php` | patient | déplacement d'un rendez-vous confirmé, le QR code reste le même | UPDATE RENDEZ_VOUS |
-| `cancel.php` | patient | annulation d'un rendez-vous | UPDATE RENDEZ_VOUS |
-| `prescriptions.php` | patient | ordonnances et médicaments prescrits avec posologie | SELECT |
-| `payments.php` | patient | factures, moyen de paiement et total des factures | SELECT |
-| `doctor_appointments.php` | praticien | rendez-vous, historique des consultations et accès à l'ordonnance | SELECT |
-| `ordonnance.php` | praticien | rédaction de l'ordonnance, quantité et posologie conservées | INSERT CONSULTATION, ORDONNANCE, PRESCRIRE |
-| `planning.php` | patient, praticien, réceptionniste, administrateur | agenda de la semaine : le patient voit les créneaux sans les noms des autres patients, le praticien voit son planning, l'accueil voit tout le cabinet et les patients arrivés | SELECT |
-| `admin_staff.php` | administrateur | enregistrement d'un membre du personnel | INSERT PERSONNE, PRATICIEN ou RECEPTIONNISTE |
-| `admin_stats.php` | administrateur | rendez-vous par médecin et actes médicaux les plus réalisés | SELECT |
-| `salles.php` | réceptionniste, administrateur | salles libres à un horaire choisi | SELECT |
-| `profil.php` | toute personne connectée | informations personnelles, modification du téléphone et du mot de passe, raccourcis | SELECT, UPDATE PERSONNE |
+| `pages/common/doctors.php` | tout le monde | liste des médecins et recherche par nom ou spécialité, accents ignorés et mots de la même famille (dermatologue, généraliste…) | SELECT |
+| `pages/common/register.php` | visiteur | création d'un compte patient, l'adresse e-mail sert de login | INSERT PERSONNE, PATIENT |
+| `pages/common/login.php` / `logout.php` | tout le monde | connexion avec mot de passe haché et déconnexion | SELECT |
+| `pages/rdv/book.php` | patient | prise de rendez-vous : créneau du médecin vérifié et salle libre attribuée | INSERT RENDEZ_VOUS |
+| `pages/rdv/appointments.php` | patient | rendez-vous avec statut, salle et QR code, historique des consultations | SELECT |
+| `pages/rdv/modifier_rdv.php` | patient | déplacement d'un rendez-vous confirmé, le QR code reste le même | UPDATE RENDEZ_VOUS |
+| `pages/rdv/cancel.php` | patient | annulation d'un rendez-vous | UPDATE RENDEZ_VOUS |
+| `pages/prescriptions.php` | patient | ordonnances et médicaments prescrits avec posologie | SELECT |
+| `pages/payments.php` | patient | factures, moyen de paiement et total des factures | SELECT |
+| `pages/doctor_appointments.php` | praticien | rendez-vous, historique des consultations et accès à l'ordonnance | SELECT |
+| `pages/ordonnance.php` | praticien | rédaction de l'ordonnance, quantité et posologie conservées | INSERT CONSULTATION, ORDONNANCE, PRESCRIRE |
+| `pages/common/planning.php` | patient, praticien, réceptionniste, administrateur | agenda de la semaine : le patient voit les créneaux sans les noms des autres patients, le praticien voit son planning, l'accueil voit tout le cabinet et les patients arrivés | SELECT |
+| `pages/admin/admin_staff.php` | administrateur | enregistrement d'un membre du personnel | INSERT PERSONNE, PRATICIEN ou RECEPTIONNISTE |
+| `pages/admin/admin_stats.php` | administrateur | rendez-vous par médecin et actes médicaux les plus réalisés | SELECT |
+| `pages/common/salles.php` | réceptionniste, administrateur | salles libres à un horaire choisi | SELECT |
+| `pages/common/profil.php` | toute personne connectée | informations personnelles, modification du téléphone et du mot de passe, raccourcis | SELECT, UPDATE PERSONNE |
 
 Fichiers communs : `includes/header.php` (menu selon le rôle, thème clair ou sombre, icônes SVG), `includes/footer.php`, `includes/functions.php` (sessions, contrôle des rôles, messages, flèches SVG), `assets/style.css` et `assets/favicon.png`.
 
@@ -250,9 +255,7 @@ Tous ces comptes fonctionnent sur le site hébergé ([https://healoo.alwaysdata.
 |---|---|---|
 | Patient | `marie.dupont@mail.fr` | `motdepasse123` |
 | Patient | `lucas.martin@mail.fr` | `motdepasse123` |
-| Patient (créé sur le site) | `piso@gmail.com` | `ParisLassie2025.` (avec le point final) |
 | Praticien | `jean.moreau@mail.fr` | `motdepasse123` |
-| Praticien (créé sur le site) | `felix@gmail.com` | `ParisLassie2025.` (avec le point final) |
 | Réceptionniste | `nathalie.girard@mail.fr` (identifiant `PER009` pour le client Python) | `motdepasse123` |
 | Administrateur | `pierre.lemoine@mail.fr` | `motdepasse123` |
 | Administrateur | `admin@cabinet.fr` | `MotDePasse8` |
